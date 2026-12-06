@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가족 같은 회사 감별기 | IBM HR 데이터로 본 MZ의 퇴사 이유</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  /* ============ 디자인 토큰 ============ */
+  :root {
+    --bg: #f7f3ec;          /* 누런 회사 공문 느낌 */
+    --paper: #ffffff;
+    --ink: #1d1b18;
+    --ink-2: #5f5a52;
+    --ink-3: #8c867c;
+    --line: #e4ddd1;
+    --red: #d63a2f;         /* 도장 / 경고 */
+    --red-soft: #fbe9e6;
+    --series-1: #257de0;    /* 기성세대 / 해당 없음 */
+    --series-2: #f47230;    /* MZ / 해당 */
+    --good: #008a17;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* ============ 상단 내비 ============ */
+  nav.top {
+    position: sticky; top: 0; z-index: 50; background: rgba(247,243,236,.92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  nav.top .wrap { display: flex; align-items: center; gap: 18px; height: 56px; overflow-x: auto; }
+  nav.top .logo { font-weight: 800; white-space: nowrap; }
+  nav.top .logo span { color: var(--red); }
+  nav.top a.nav { font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+  nav.top a.nav:hover { color: var(--ink); }
+  .status {
+    margin-left: auto; font-size: 12px; padding: 4px 10px; border-radius: 99px;
+    background: #eee8dc; color: var(--ink-2); white-space: nowrap;
+  }
+  .status.ok { background: #e3f3e5; color: #11602a; }
+  .status.err { background: var(--red-soft); color: var(--red); }
+
+  /* ============ 히어로 ============ */
+  header.hero { padding-top: 72px; padding-bottom: 40px; text-align: center; }
+  .hero .kicker { font-size: 14px; letter-spacing: .08em; color: var(--ink-3); }
+  .hero h1 { font-size: clamp(30px, 5.4vw, 54px); line-height: 1.2; margin: 14px 0 6px; font-weight: 800; }
+  .hero h1 .quote { position: relative; display: inline-block; }
+  .stamp {
+    display: inline-block; border: 4px solid var(--red); color: var(--red);
+    border-radius: 10px; padding: 2px 14px; font-weight: 900; transform: rotate(-8deg);
+    font-size: .55em; vertical-align: middle; margin-left: 10px; letter-spacing: .05em;
+    background: rgba(255,255,255,.4);
+  }
+  .hero p.lead { font-size: 18px; color: var(--ink-2); max-width: 680px; margin: 18px auto 0; }
+  .hero p.lead b { color: var(--ink); }
+
+  /* ============ KPI ============ */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 36px 0 10px; }
+  .kpi { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 18px 16px; }
+  .kpi .label { font-size: 13px; color: var(--ink-2); }
+  .kpi .value { font-size: 34px; font-weight: 800; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .value.hot { color: var(--red); }
+  .kpi .sub { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+
+  /* ============ 섹션 ============ */
+  section { padding: 56px 0 16px; }
+  .sec-no { font-size: 13px; font-weight: 700; color: var(--red); letter-spacing: .1em; }
+  section h2 { font-size: clamp(22px, 3.4vw, 32px); margin: 6px 0 8px; line-height: 1.3; }
+  section .desc { color: var(--ink-2); max-width: 760px; margin: 0 0 22px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; }
+  .card .hint { font-size: 13px; color: var(--ink-3); margin: 0 0 14px; }
+  .chart-box { position: relative; height: 340px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .insight {
+    margin-top: 16px; padding: 14px 16px; border-left: 4px solid var(--red);
+    background: var(--red-soft); border-radius: 0 10px 10px 0; font-size: 15px;
+  }
+  .insight b { color: var(--red); }
+
+  /* 증상 체크리스트 카드 */
+  .symptoms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .sym { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .sym .q { font-weight: 800; font-size: 15px; line-height: 1.35; }
+  .sym .real { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+  .sym .lift { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+  .sym .lift b { color: var(--red); font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  /* 감별기 */
+  .detector { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  .checklist label {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line);
+    border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #fffdf9; transition: .15s;
+  }
+  .checklist label:hover { border-color: var(--ink-3); }
+  .checklist input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--red); flex: none; }
+  .checklist .t { font-weight: 700; }
+  .checklist .s { font-size: 13px; color: var(--ink-3); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+  .seg button {
+    border: 0; background: #fffdf9; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink-2);
+  }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .result { text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 380px; position: relative; }
+  .result .big { font-size: 72px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .result .verdict {
+    display: inline-block; margin: 18px auto 8px; border: 4px solid currentColor; padding: 6px 18px;
+    border-radius: 12px; font-weight: 900; font-size: 22px; transform: rotate(-4deg);
+  }
+  .result .why { color: var(--ink-2); font-size: 14.5px; max-width: 360px; margin: 6px auto 0; }
+  .result .n { font-size: 12.5px; color: var(--ink-3); margin-top: 12px; }
+  .meter { height: 10px; background: #efe9de; border-radius: 99px; margin: 18px 24px 0; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: var(--red); border-radius: 99px; transition: width .5s; }
+
+  /* 랭킹 테이블 */
+  table.rank { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.rank th, table.rank td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.rank th { white-space: nowrap; font-size: 12.5px; color: var(--ink-3); font-weight: 600; }
+  table.rank td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag { white-space: nowrap; display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; border: 2px solid; }
+  .tag.lv3 { color: var(--red); }
+  .tag.lv2 { color: #b86a00; }
+  .tag.lv1 { color: var(--good); }
+  .bar-inline { height: 8px; background: var(--red); border-radius: 4px; display: inline-block; vertical-align: middle; }
+
+  /* 결론 */
+  .conclusion { background: var(--ink); color: #f3eee6; border-radius: 20px; padding: 40px 34px; }
+  .conclusion h2 { color: #fff; }
+  .conclusion .desc { color: #cfc8bc; }
+  .conclusion ol { padding-left: 20px; margin: 0; }
+  .conclusion li { margin-bottom: 12px; font-size: 16.5px; }
+  .conclusion li b { color: #ffb199; }
+  .conclusion .final { margin-top: 26px; font-size: 22px; font-weight: 800; line-height: 1.45; }
+
+  /* 발표 노트 */
+  details.note { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  details.note summary { font-weight: 700; cursor: pointer; }
+  details.note p, details.note li { color: var(--ink-2); font-size: 14.5px; }
+  code { background: #f0ebe1; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+
+  /* Q&A */
+  .qa-form { display: grid; grid-template-columns: 160px 130px 1fr auto; gap: 8px; margin-bottom: 18px; }
+  .qa-form input, .qa-form select, .qa-form textarea {
+    font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fffdf9;
+  }
+  .qa-form textarea { resize: vertical; min-height: 44px; height: 44px; }
+  .btn {
+    font: inherit; font-weight: 700; border: 0; background: var(--red); color: #fff; border-radius: 10px;
+    padding: 10px 18px; cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--ink-2); border: 1px solid var(--line); font-weight: 600; }
+  .qa-list { display: flex; flex-direction: column; gap: 10px; }
+  .qa-item { background: #fffdf9; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .qa-item .meta { font-size: 12.5px; color: var(--ink-3); display: flex; gap: 8px; align-items: center; }
+  .qa-item .kind { font-weight: 700; font-size: 11.5px; padding: 1px 7px; border-radius: 5px; background: #efe9de; color: var(--ink-2); }
+  .qa-item .kind.q { background: #e4effc; color: #1b5fae; }
+  .qa-item .body { margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+  .db-badge { font-size: 12px; padding: 3px 9px; border-radius: 99px; }
+  .db-badge.on { background: #e3f3e5; color: #11602a; }
+  .db-badge.off { background: var(--red-soft); color: var(--red); }
+
+  footer { padding: 40px 0 60px; color: var(--ink-3); font-size: 13px; text-align: center; }
+
+  /* 로딩 */
+  #loading {
+    position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px;
+  }
+  #loading .spin { width: 42px; height: 42px; border: 4px solid var(--line); border-top-color: var(--red); border-radius: 50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+
+  @media (max-width: 860px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .symptoms { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .detector { grid-template-columns: 1fr; }
+    .qa-form { grid-template-columns: 1fr 1fr; }
+    .qa-form textarea, .qa-form .btn { grid-column: 1 / -1; }
+    .qa-form textarea { height: 88px; }
+    table.rank .en { display: none; }
+    table.rank th, table.rank td { padding: 9px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spin"></div>
+  <div><b>교수님 Google Sheets에서 실시간으로 데이터를 불러오는 중…</b></div>
+  <div id="loading-msg" style="font-size:13px;color:var(--ink-3)">가족회의 소집 중입니다</div>
+</div>
+
+<nav class="top">
+  <div class="wrap">
+    <div class="logo">가족 같은 회사 <span>감별기</span></div>
+    <a class="nav" href="#s1">① 증상</a>
+    <a class="nav" href="#s2">② 가족력 점수</a>
+    <a class="nav" href="#s3">③ 정으로 버티기</a>
+    <a class="nav" href="#s4">④ 직무 랭킹</a>
+    <a class="nav" href="#s5">⑤ 감별기</a>
+    <a class="nav" href="#s6">결론</a>
+    <a class="nav" href="#qa">Q&amp;A</a>
+    <span class="status" id="data-status">데이터 연결 중</span>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero wrap">
+  <div class="kicker">IBM HR ANALYTICS · EMPLOYEE ATTRITION</div>
+  <h1><span class="quote">"우리는 가족 같은 회사입니다"</span><span class="stamp">검증</span></h1>
+  <p class="lead">
+    MZ세대가 중소기업을 피하는 이유로 늘 등장하는 밈, <b>"가족 같은 회사"</b>.<br>
+    그 말 뒤에 숨은 진짜 뜻(공짜 야근, 돈 얘기 금지, 퇴근 없는 삶)을 데이터로 번역해서,
+    <b>그런 회사에서 사람들이 실제로 떠나는지</b> 직원 <b data-k="n">-</b>명의 기록으로 확인해 봤습니다.
+  </p>
+  <div class="kpis">
+    <div class="kpi"><div class="label">전체 이직률</div><div class="value" data-k="attAll">-</div><div class="sub"><span data-k="nLeft">-</span>명이 회사를 떠남</div></div>
+    <div class="kpi"><div class="label">"가족 같은" 증상 0개인 직원</div><div class="value" data-k="att0">-</div><div class="sub">이직률 (남남 같은 회사)</div></div>
+    <div class="kpi"><div class="label">증상 3개 이상인 직원</div><div class="value hot" data-k="att3">-</div><div class="sub">이직률 (진짜 가족 같은 회사)</div></div>
+    <div class="kpi"><div class="label">MZ(30세 이하) + 야근</div><div class="value hot" data-k="attMzOt">-</div><div class="sub">이직률, 사실상 <span data-k="mzOtRatio">-</span></div></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= S1 ================= -->
+<section id="s1">
+  <div class="sec-no">01 · 번역</div>
+  <h2>"가족 같은 회사"의 5가지 증상을 데이터로 번역하면</h2>
+  <p class="desc">
+    밈 속 사장님 대사를 데이터 열(column)로 바꿨습니다. 각 카드의 숫자는
+    <b>그 증상이 있는 직원이 없는 직원보다 몇 배 더 퇴사했는지</b>입니다.
+  </p>
+  <div class="symptoms" id="sym-cards"></div>
+  <div class="card">
+    <h3>증상 유무별 이직률</h3>
+    <p class="hint">파란 막대 = 해당 없음, 주황 막대 = 해당 있음 · 막대에 마우스를 올리면 인원수가 보입니다</p>
+    <div class="chart-box"><canvas id="c-sym"></canvas></div>
+    <div class="insight" id="ins-sym"></div>
+  </div>
+</section>
+
+<!-- ================= S2 ================= -->
+<section id="s2">
+  <div class="sec-no">02 · 핵심</div>
+  <h2>가족력 점수가 오를수록, 사람은 떠난다</h2>
+  <p class="desc">
+    직원마다 5가지 증상 중 몇 개에 해당하는지 세서 <b>"가족력 점수(0~5)"</b>를 매겼습니다.
+    그리고 30세 이하(MZ)와 31세 이상(기성세대)을 나눠서 비교했습니다.
+  </p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>가족력 점수별 이직률 · 세대 비교</h3>
+      <p class="hint">점수 4~5는 인원이 적어 "4+"로 묶었습니다</p>
+      <div class="chart-box"><canvas id="c-score"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>가족력 점수별 직원 수</h3>
+      <p class="hint">대부분은 0~2점, 3점 이상은 "진짜 가족 같은" 소수</p>
+      <div class="chart-box"><canvas id="c-scoren"></canvas></div>
+    </div>
+  </div>
+  <div class="insight" id="ins-score"></div>
+</section>
+
+<!-- ================= S3 ================= -->
+<section id="s3">
+  <div class="sec-no">03 · 반론 검증</div>
+  <h2>"그래도 우린 정(情)이 있잖아" ... 정으로 버틸 수 있을까?</h2>
+  <p class="desc">
+    가족 같은 회사의 마지막 카드는 늘 "우리끼리 사이는 좋잖아"입니다. 그래서 <b>동료관계 만족도</b>가 높은 사람도
+    야근을 하면 떠나는지 확인했습니다. 진짜 "가족 같은 분위기"가 야근을 상쇄할 수 있다면 주황 막대가 낮아져야 합니다.
+  </p>
+  <div class="card">
+    <h3>동료관계 만족도 × 야근 여부별 이직률</h3>
+    <p class="hint">파란 막대 = 야근 안 함, 주황 막대 = 야근 함 · 만족도 1(낮음) ~ 4(높음)</p>
+    <div class="chart-box"><canvas id="c-rel"></canvas></div>
+    <div class="insight" id="ins-rel"></div>
+  </div>
+</section>
+
+<!-- ================= S4 ================= -->
+<section id="s4">
+  <div class="sec-no">04 · 감별 결과</div>
+  <h2>가장 "가족 같은" 직무는 어디일까</h2>
+  <p class="desc">
+    9개 직무를 평균 가족력 점수로 줄 세웠습니다. 오른쪽 그래프에서 점이 오른쪽(가족력 높음)으로 갈수록
+    위쪽(이직률 높음)으로 올라가는지 보세요.
+  </p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>직무별 가족 같은 회사 랭킹</h3>
+      <p class="hint">판정: 평균 가족력 1.5 이상 = 가족 같은, 1.2 이상 = 먼 친척, 그 외 = 남남(건강)</p>
+      <table class="rank" id="rank-table"></table>
+    </div>
+    <div class="card">
+      <h3>평균 가족력 점수 vs 이직률</h3>
+      <p class="hint">점 하나 = 직무 하나 · 점 크기 = 인원 수</p>
+      <div class="chart-box" style="height:400px"><canvas id="c-role"></canvas></div>
+    </div>
+  </div>
+  <div class="insight" id="ins-role"></div>
+</section>
+
+<!-- ================= S5 ================= -->
+<section id="s5">
+  <div class="sec-no">05 · 직접 해보기</div>
+  <h2>우리 회사(또는 내 알바) 감별기</h2>
+  <p class="desc">
+    지금 다니는 회사, 아르바이트, 혹은 면접 본 곳을 떠올리며 체크해 보세요.
+    같은 조건의 실제 직원들이 얼마나 떠났는지 데이터로 알려드립니다.
+  </p>
+  <div class="detector">
+    <div class="card checklist">
+      <div class="seg" id="age-seg">
+        <button data-v="mz" class="on">나는 MZ (30세 이하)</button>
+        <button data-v="old">31세 이상</button>
+      </div>
+      <div id="check-items"></div>
+    </div>
+    <div class="card result" id="result">
+      <div style="font-size:14px;color:var(--ink-2)">나와 같은 가족력을 가진 직원의 실제 이직률</div>
+      <div class="big" id="r-rate">-</div>
+      <div class="meter"><div id="r-meter"></div></div>
+      <div><span class="verdict" id="r-verdict">-</span></div>
+      <div class="why" id="r-why"></div>
+      <div class="n" id="r-n"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S6 결론 ================= -->
+<section id="s6">
+  <div class="conclusion">
+    <div class="sec-no" style="color:#ffb199">06 · 결론</div>
+    <h2>MZ가 피하는 건 "가족"이 아니라, 가족이라는 이름의 청구서다</h2>
+    <p class="desc">데이터가 말해준 세 가지</p>
+    <ol id="conclusion-list"></ol>
+    <div class="final">
+      "가족 같은 회사"를 만들고 싶다면, 회식보다 <span style="color:#ffb199">칼퇴와 공정한 보상</span>부터.<br>
+      진짜 가족은 야근을 시키지 않습니다.
+    </div>
+  </div>
+</section>
+
+<!-- ================= 발표 노트 ================= -->
+<section id="notes">
+  <div class="sec-no">발표 노트</div>
+  <h2>이 대시보드는 이렇게 만들었습니다</h2>
+  <details class="note" open>
+    <summary>① 주제 의식 · 누구를 위한 대시보드인가</summary>
+    <p><b>대상:</b> 취업을 앞둔 MZ세대(우리) 그리고 "왜 젊은 사람들이 안 오냐"고 묻는 중소기업 대표.<br>
+    <b>메시지:</b> "가족 같은 회사"라는 말은 따뜻한 문화가 아니라 야근·저보상·워라밸 붕괴의 완곡어법으로 쓰이고,
+    실제로 그런 조건이 겹칠수록 이직률이 급격히 오른다. 특히 MZ에게 더 크게.</p>
+  </details>
+  <details class="note">
+    <summary>② 데이터 연결 방식</summary>
+    <ul>
+      <li>교수님이 공유한 Google Sheets를 <code>gviz/tq?tqx=out:csv</code> 주소로 <b>페이지를 열 때마다 실시간 요청</b>합니다. CSV 파일을 프로젝트에 넣지 않았습니다.</li>
+      <li>받아온 CSV를 PapaParse로 파싱 → 브라우저에서 직접 집계 → Chart.js로 시각화. 모든 숫자(본문 문장 속 숫자 포함)가 시트 값으로 계산됩니다.</li>
+      <li>상단 오른쪽 배지에 불러온 행 수와 시각이 표시됩니다. 시트가 바뀌면 새로고침만 하면 반영됩니다.</li>
+      <li>하단 Q&amp;A는 Supabase(PostgreSQL) DB의 <code>comments</code> 테이블에 저장되어 새로고침해도 유지됩니다.</li>
+    </ul>
+  </details>
+  <details class="note">
+    <summary>③ "가족 같은" 증상을 데이터로 정의한 방법</summary>
+    <ul id="def-list"></ul>
+  </details>
+  <details class="note">
+    <summary>④ 창의적으로 구현한 부분</summary>
+    <ul>
+      <li>밈 문장을 데이터 열로 "번역"해서 정성적인 밈을 정량 지표(가족력 점수)로 만들었습니다.</li>
+      <li>"정으로 버틴다"는 반론까지 데이터로 검증하는 구성(③ 섹션).</li>
+      <li>청중이 직접 체크하면 같은 조건 직원들의 실제 이직률과 판정 도장을 보여주는 감별기(⑤ 섹션).</li>
+      <li>Q&amp;A 게시판도 컨셉에 맞춰 "가족회의 게시판"으로 꾸몄습니다.</li>
+    </ul>
+  </details>
+  <details class="note">
+    <summary>⑤ 한계 (Q&amp;A 대비)</summary>
+    <ul>
+      <li>IBM 데이터는 한 회사의 가상 데이터이고 "중소기업 여부" 열이 없습니다. 그래서 회사 규모가 아니라 <b>근무 조건</b>으로 "가족 같은 회사"를 정의했습니다.</li>
+      <li>MZ는 나이 30세 이하로 근사했습니다.</li>
+      <li>상관관계이지 인과관계는 아닙니다. 젊은 직원은 원래 이직이 잦기도 해서, 세대를 나눠 같은 점수끼리 비교했습니다.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ================= Q&A ================= -->
+<section id="qa">
+  <div class="sec-no">가족회의 게시판</div>
+  <h2>의견 · 질문 남기기 <span class="db-badge off" id="db-badge">DB 확인 중</span></h2>
+  <p class="desc">발표를 듣고 궁금한 점이나 의견을 남겨주세요. 남긴 글은 DB에 저장되어 새로고침해도 사라지지 않습니다.</p>
+  <form class="qa-form" id="qa-form">
+    <input id="qa-name" maxlength="20" placeholder="닉네임 (예: 막내)" required>
+    <select id="qa-kind">
+      <option value="질문">질문</option>
+      <option value="의견">의견</option>
+      <option value="응원">응원</option>
+    </select>
+    <textarea id="qa-body" maxlength="500" placeholder="가족끼리 무슨 질문이야…라고 하지 않습니다. 편하게 남겨주세요." required></textarea>
+    <button class="btn" id="qa-submit" type="submit">등록</button>
+  </form>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div style="font-size:14px;color:var(--ink-2)">총 <b id="qa-count">0</b>개의 글</div>
+    <button class="btn ghost" id="qa-refresh" type="button">새로고침</button>
+  </div>
+  <div class="qa-list" id="qa-list"></div>
+</section>
+
+</main>
+
+<footer>
+  데이터: IBM HR Analytics Employee Attrition &amp; Performance (Kaggle) · 교수자 제공 Google Sheets에서 실시간 로드<br>
+  <span id="footer-time"></span>
+</footer>
+
+<script>
+/* =====================================================================
+   0. 설정
+   ===================================================================== */
+const SHEET_ID = "1ezVX8CuAOnp07PdeSxoLL6-GeNhf0EbjrXgXw3nn7bY";
+const SHEET_GID = "0";
+
+// ▼▼▼ Supabase 정보 (supabase.com → Project Settings → API 에서 복사) ▼▼▼
+const SUPABASE_URL = "https://grpeeeqiowrobzawllab.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_xevlAhT5yYq19YDG9L967g_s0Ph87Ao"; // 공개용(publishable) 키: 브라우저에 넣어도 안전
+// ▲▲▲ 비워두면 임시로 이 브라우저(localStorage)에만 저장됩니다 ▲▲▲
+
+/* =====================================================================
+   1. 데이터 불러오기 (Google Sheets → CSV, 실시간)
+   ===================================================================== */
+const SHEET_URLS = [
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`,
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`
+];
+
+async function loadSheet() {
+  let lastErr;
+  for (const url of SHEET_URLS) {
+    try {
+      const res = await fetch(url + "&_=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      const parsed = Papa.parse(text, { header: true, skipEmptyLines: true, dynamicTyping: true });
+      if (!parsed.data.length) throw new Error("빈 시트");
+      return parsed.data;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+/* =====================================================================
+   2. "가족 같은 회사" 증상 정의
+   ===================================================================== */
+let LOW_PAY = 0; // 월급여 하위 25% 기준선 (데이터에서 계산)
+const SYMPTOMS = [
+  { key: "ot",  q: "\"가족끼리 무슨 칼퇴야\"",     real: "야근여부 = Yes",              test: r => r["야근여부"] === "Yes" },
+  { key: "pay", q: "\"가족끼리 돈 얘기는 좀…\"",   real: () => `월급여 하위 25% (${LOW_PAY.toLocaleString()} 이하)`, test: r => r["월급여"] <= LOW_PAY },
+  { key: "wlb", q: "\"회사가 곧 집이지\"",         real: "일삶균형만족도 = 1 (최저)",    test: r => r["일삶균형만족도"] <= 1 },
+  { key: "stk", q: "\"가족이라며 지분은 0\"",      real: "주식옵션수준 = 0",            test: r => r["주식옵션수준"] === 0 },
+  { key: "trv", q: "\"막내야, 출장 좀 다녀와\"",    real: "출장빈도 = Travel_Frequently", test: r => r["출장빈도"] === "Travel_Frequently" },
+];
+const realText = s => typeof s.real === "function" ? s.real() : s.real;
+
+/* =====================================================================
+   3. 유틸
+   ===================================================================== */
+const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+const rate = arr => arr.length ? arr.reduce((a, r) => a + (r["이직"] === 1 ? 1 : 0), 0) / arr.length : 0;
+const setK = (k, v) => document.querySelectorAll(`[data-k="${k}"]`).forEach(el => el.textContent = v);
+const isMZ = r => r["나이"] <= 30;
+const C = {
+  s1: "#257de0", s2: "#f47230", red: "#d63a2f", ink: "#1d1b18", ink2: "#5f5a52", ink3: "#8c867c", grid: "#efe9de"
+};
+Chart.defaults.font.family = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+Chart.defaults.color = C.ink2;
+Chart.defaults.plugins.tooltip.backgroundColor = "rgba(29,27,24,.92)";
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.cornerRadius = 8;
+const pctAxis = (max) => ({
+  beginAtZero: true, max, grid: { color: C.grid }, border: { display: false },
+  ticks: { callback: v => v + "%" }
+});
+const barDs = (label, data, color, extra = {}) => ({
+  label, data, backgroundColor: color, borderRadius: 4, borderSkipped: "start",
+  borderColor: "#fff", borderWidth: { left: 1, right: 1 }, maxBarThickness: 46, categoryPercentage: .62, barPercentage: .94, ...extra
+});
+
+/* =====================================================================
+   4. 렌더링
+   ===================================================================== */
+function render(rows) {
+  // 숫자형 보정
+  rows = rows.filter(r => r["직원ID"] !== null && r["직원ID"] !== undefined && r["이직"] !== null);
+  const pays = rows.map(r => r["월급여"]).sort((a, b) => a - b);
+  LOW_PAY = pays[Math.floor(pays.length * 0.25)];
+  rows.forEach(r => {
+    r._sym = SYMPTOMS.map(s => s.test(r));
+    r._score = r._sym.filter(Boolean).length;
+  });
+
+  // ---------- KPI ----------
+  const left = rows.filter(r => r["이직"] === 1).length;
+  const s0 = rows.filter(r => r._score === 0), s3 = rows.filter(r => r._score >= 3);
+  const mzOt = rows.filter(r => isMZ(r) && r["야근여부"] === "Yes");
+  setK("n", rows.length.toLocaleString());
+  setK("nLeft", left.toLocaleString());
+  setK("attAll", pct(left / rows.length));
+  setK("att0", pct(rate(s0)));
+  setK("att3", pct(rate(s3)));
+  setK("attMzOt", pct(rate(mzOt), 0));
+  const mo = rate(mzOt);
+  setK("mzOtRatio", mo >= 0.45 ? "2명 중 1명" : `${Math.round(1 / Math.max(mo, .01))}명 중 1명`);
+
+  // ---------- S1 증상 ----------
+  const symStats = SYMPTOMS.map((s, i) => {
+    const yes = rows.filter(r => r._sym[i]), no = rows.filter(r => !r._sym[i]);
+    return { s, yes, no, ry: rate(yes), rn: rate(no) };
+  });
+  document.getElementById("sym-cards").innerHTML = symStats.map(st => `
+    <div class="sym">
+      <div class="q">${st.s.q}</div>
+      <div class="real">→ ${realText(st.s)}</div>
+      <div class="lift">이직 위험 <b>${(st.ry / st.rn).toFixed(1)}배</b><br>${pct(st.rn)} → ${pct(st.ry)}</div>
+    </div>`).join("");
+  document.getElementById("def-list").innerHTML = SYMPTOMS.map(s => `<li>${s.q} → <code>${realText(s)}</code></li>`).join("")
+    + `<li>가족력 점수 = 위 5개 중 해당하는 개수 (0~5점)</li>`;
+
+  new Chart(document.getElementById("c-sym"), {
+    type: "bar",
+    data: {
+      labels: SYMPTOMS.map(s => s.q.replace(/"/g, "")),
+      datasets: [
+        barDs("해당 없음", symStats.map(x => +(x.rn * 100).toFixed(1)), C.s1),
+        barDs("해당 있음", symStats.map(x => +(x.ry * 100).toFixed(1)), C.s2),
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "top", align: "end", labels: { boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3 } },
+        tooltip: { callbacks: { label: c => {
+          const st = symStats[c.dataIndex], g = c.datasetIndex ? st.yes : st.no;
+          return ` ${c.dataset.label}: 이직률 ${c.raw}% (${g.length}명 중 ${g.filter(r => r["이직"] === 1).length}명)`;
+        } } }
+      },
+      scales: { y: pctAxis(), x: { grid: { display: false }, ticks: { font: { size: 12 } } } }
+    }
+  });
+  const sorted = [...symStats].sort((a, b) => b.ry / b.rn - a.ry / a.rn);
+  const top = sorted[0], weak = sorted[sorted.length - 1];
+  document.getElementById("ins-sym").innerHTML =
+    `가장 강력한 증상은 <b>${top.s.q}</b>입니다. 해당 직원의 이직률은 <b>${pct(top.ry)}</b>로 그렇지 않은 직원(${pct(top.rn)})의 <b>${(top.ry / top.rn).toFixed(1)}배</b>입니다. `
+    + `반면 ${weak.s.q}는 ${(weak.ry / weak.rn).toFixed(1)}배로 의외로 약했습니다. 사람들은 "느낌상 힘든 것"보다 <b>공짜 야근과 돈처럼 눈에 보이는 손해</b>에 더 크게 반응합니다.`;
+
+  // ---------- S2 점수 ----------
+  const bins = [0, 1, 2, 3, 4];
+  const inBin = (r, b) => b === 4 ? r._score >= 4 : r._score === b;
+  const mzR = bins.map(b => rows.filter(r => isMZ(r) && inBin(r, b)));
+  const oldR = bins.map(b => rows.filter(r => !isMZ(r) && inBin(r, b)));
+  const allR = bins.map(b => rows.filter(r => inBin(r, b)));
+  const labels = ["0점", "1점", "2점", "3점", "4+점"];
+  new Chart(document.getElementById("c-score"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "기성세대 (31세+)", data: oldR.map(g => +(rate(g) * 100).toFixed(1)), borderColor: C.s1, backgroundColor: C.s1, borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, pointBorderColor: "#fff", pointBorderWidth: 2, tension: .25 },
+        { label: "MZ (30세 이하)", data: mzR.map(g => +(rate(g) * 100).toFixed(1)), borderColor: C.s2, backgroundColor: C.s2, borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, pointBorderColor: "#fff", pointBorderWidth: 2, tension: .25 },
+      ]
+    },
+    options: {
+      maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "top", align: "end", labels: { boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3 } },
+        tooltip: { callbacks: { label: c => {
+          const g = (c.datasetIndex ? mzR : oldR)[c.dataIndex];
+          return ` ${c.dataset.label}: ${c.raw}% (n=${g.length})`;
+        } } }
+      },
+      scales: { y: pctAxis(100), x: { grid: { display: false }, title: { display: true, text: "가족력 점수" } } }
+    }
+  });
+  new Chart(document.getElementById("c-scoren"), {
+    type: "bar",
+    data: { labels, datasets: [barDs("직원 수", allR.map(g => g.length), bins.map(b => b >= 3 ? C.red : "#c9c1b3"))] },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw}명 · 이직률 ${pct(rate(allR[c.dataIndex]))}` } } },
+      scales: { y: { beginAtZero: true, grid: { color: C.grid }, border: { display: false }, ticks: { callback: v => v + "명" } }, x: { grid: { display: false } } }
+    }
+  });
+  const mz4 = rate(mzR[4]), mz0 = rate(mzR[0]), old4 = rate(oldR[4]), all0 = rate(allR[0]), all3 = rate(s3);
+  document.getElementById("ins-score").innerHTML =
+    `증상이 하나도 없으면 이직률은 <b>${pct(all0)}</b>에 불과하지만, 3개 이상이면 <b>${pct(all3)}</b>로 약 <b>${(all3 / all0).toFixed(0)}배</b> 뜁니다. `
+    + `같은 점수에서도 주황선(MZ)이 항상 위에 있습니다. 가족력 4점 이상에서 MZ의 이직률은 <b>${pct(mz4, 0)}</b> (기성세대 ${pct(old4, 0)}). `
+    + `MZ는 "가족 같은" 조건을 <b>더 빨리, 더 확실하게</b> 거부합니다.`;
+
+  // ---------- S3 정 ----------
+  const rel = [1, 2, 3, 4];
+  const relNo = rel.map(v => rows.filter(r => r["동료관계만족도"] === v && r["야근여부"] !== "Yes"));
+  const relYes = rel.map(v => rows.filter(r => r["동료관계만족도"] === v && r["야근여부"] === "Yes"));
+  new Chart(document.getElementById("c-rel"), {
+    type: "bar",
+    data: {
+      labels: ["1 · 사이 나쁨", "2", "3", "4 · 사이 좋음"],
+      datasets: [
+        barDs("야근 안 함", relNo.map(g => +(rate(g) * 100).toFixed(1)), C.s1),
+        barDs("야근 함", relYes.map(g => +(rate(g) * 100).toFixed(1)), C.s2),
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "top", align: "end", labels: { boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3 } },
+        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.raw}% (n=${(c.datasetIndex ? relYes : relNo)[c.dataIndex].length})` } }
+      },
+      scales: { y: pctAxis(), x: { grid: { display: false }, title: { display: true, text: "동료관계 만족도" } } }
+    }
+  });
+  const bestFriendsOt = rate(relYes[3]), worstNoOt = rate(relNo[0]), bestNoOt = rate(relNo[3]);
+  document.getElementById("ins-rel").innerHTML =
+    `동료와 사이가 <b>가장 좋은</b> 직원도 야근을 하면 이직률이 <b>${pct(bestFriendsOt)}</b>입니다. 같은 만족도에서 야근을 안 하는 직원(${pct(bestNoOt)})의 <b>${(bestFriendsOt / bestNoOt).toFixed(1)}배</b>이고, `
+    + `오히려 <b>사이가 가장 나쁘지만 야근은 없는</b> 직원(${pct(worstNoOt)})보다도 높습니다. <b>정(情)으로는 야근을 못 막습니다.</b>`;
+
+  // ---------- S4 직무 ----------
+  const roles = {};
+  rows.forEach(r => { (roles[r["직무"]] ||= []).push(r); });
+  const roleStats = Object.entries(roles).map(([k, g]) => ({
+    k, n: g.length, score: g.reduce((a, r) => a + r._score, 0) / g.length, att: rate(g)
+  })).sort((a, b) => b.score - a.score);
+  const KO = {
+    "Sales Representative": "영업 사원", "Research Scientist": "연구원", "Laboratory Technician": "실험실 기술자",
+    "Human Resources": "인사 담당", "Manufacturing Director": "제조 디렉터", "Healthcare Representative": "헬스케어 담당",
+    "Sales Executive": "영업 매니저", "Manager": "관리자", "Research Director": "연구 디렉터"
+  };
+  const lv = s => s >= 1.5 ? ["lv3", "가족 같은"] : s >= 1.2 ? ["lv2", "먼 친척"] : ["lv1", "남남(건강)"];
+  const maxAtt = Math.max(...roleStats.map(r => r.att));
+  document.getElementById("rank-table").innerHTML =
+    `<tr><th>#</th><th>직무</th><th>판정</th><th style="text-align:right">가족력</th><th style="text-align:right">이직률</th></tr>`
+    + roleStats.map((r, i) => {
+      const [c, t] = lv(r.score);
+      return `<tr><td>${i + 1}</td><td><b>${KO[r.k] || r.k}</b><br><span class="en" style="font-size:12px;color:var(--ink-3)">${r.k} · ${r.n}명</span></td>
+        <td><span class="tag ${c}">${t}</span></td><td class="num">${r.score.toFixed(2)}</td>
+        <td class="num"><span class="bar-inline" style="width:${Math.round(r.att / maxAtt * 46)}px"></span> ${pct(r.att)}</td></tr>`;
+    }).join("");
+
+  const labelPlugin = {
+    id: "pointLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart, meta = chart.getDatasetMeta(0), placed = [];
+      ctx.save(); ctx.font = "600 12px Pretendard, sans-serif"; ctx.fillStyle = C.ink; ctx.textAlign = "center";
+      meta.data.forEach((p, i) => {
+        const d = chart.data.datasets[0].data[i];
+        if (!d.label) return; // 아래쪽에 몰린 직무는 겹치지 않도록 툴팁으로만 표시
+        let y = p.y - d.r - 6;
+        const w = ctx.measureText(d.name).width;
+        if (placed.some(q => Math.abs(q.x - p.x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 15)) y = p.y + d.r + 15;
+        placed.push({ x: p.x, y, w });
+        ctx.fillText(d.name, p.x, y);
+      });
+      const low = chart.data.datasets[0].data.filter(d => !d.label);
+      if (low.length) {
+        const ps = meta.data.filter((_, i) => !chart.data.datasets[0].data[i].label);
+        const x = Math.max(...ps.map(p => p.x)) + 26, y = Math.min(...ps.map(p => p.y)) + 4;
+        ctx.textAlign = "left"; ctx.fillStyle = C.ink2; ctx.font = "500 12px Pretendard, sans-serif";
+        ctx.fillText(`그 외 ${low.length}개 직무 (이직률 10% 미만)`, x, y);
+      }
+      ctx.restore();
+    }
+  };
+  const maxN = Math.max(...roleStats.map(r => r.n));
+  new Chart(document.getElementById("c-role"), {
+    type: "bubble",
+    data: { datasets: [{
+      label: "직무",
+      data: roleStats.map(r => ({ x: +r.score.toFixed(2), y: +(r.att * 100).toFixed(1), r: 6 + 12 * Math.sqrt(r.n / maxN), name: KO[r.k] || r.k, n: r.n, label: r.att >= 0.10 })),
+      backgroundColor: roleStats.map(r => r.score >= 1.5 ? "rgba(214,58,47,.75)" : "rgba(37,125,224,.6)"),
+      borderColor: "#fff", borderWidth: 2
+    }] },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw.name}: 가족력 ${c.raw.x} · 이직률 ${c.raw.y}% (${c.raw.n}명)` } } },
+      scales: {
+        x: { title: { display: true, text: "평균 가족력 점수 →" }, grid: { color: C.grid }, border: { display: false } },
+        y: { ...pctAxis(), title: { display: true, text: "이직률" } }
+      },
+      layout: { padding: { top: 24, right: 16 } }
+    },
+    plugins: [labelPlugin]
+  });
+  // 상관계수
+  const xs = roleStats.map(r => r.score), ys = roleStats.map(r => r.att);
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const mx = mean(xs), my = mean(ys);
+  const corr = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) /
+    Math.sqrt(xs.reduce((s, x) => s + (x - mx) ** 2, 0) * ys.reduce((s, y) => s + (y - my) ** 2, 0));
+  const t1 = roleStats[0], tl = roleStats[roleStats.length - 1];
+  document.getElementById("ins-role").innerHTML =
+    `가장 "가족 같은" 직무는 <b>${KO[t1.k]}</b>(가족력 ${t1.score.toFixed(2)}, 이직률 ${pct(t1.att)}), 가장 "남남 같은" 직무는 <b>${KO[tl.k]}</b>(가족력 ${tl.score.toFixed(2)}, 이직률 ${pct(tl.att)})입니다. `
+    + `직무별 평균 가족력과 이직률의 상관계수는 <b>r = ${corr.toFixed(2)}</b>. 주로 <b>막내급·현장 직무</b>가 "가족" 대접을 받고, 그 자리부터 비어 갑니다.`;
+
+  // ---------- S5 감별기 ----------
+  let ageGroup = "mz";
+  document.getElementById("check-items").innerHTML = SYMPTOMS.map((s, i) => `
+    <label><input type="checkbox" data-i="${i}"><div><div class="t">${s.q}</div><div class="s">${realText(s)}</div></div></label>`).join("");
+  const resultEl = {
+    rate: document.getElementById("r-rate"), meter: document.getElementById("r-meter"),
+    verdict: document.getElementById("r-verdict"), why: document.getElementById("r-why"), n: document.getElementById("r-n")
+  };
+  function updateDetector() {
+    const checked = [...document.querySelectorAll("#check-items input")].map(c => c.checked);
+    const score = checked.filter(Boolean).length;
+    const ageOk = r => ageGroup === "mz" ? isMZ(r) : !isMZ(r);
+    // 1순위: 체크 조합이 정확히 같은 직원 / 표본이 15명 미만이면 같은 점수 직원으로 확장
+    let group = rows.filter(r => ageOk(r) && r._sym.every((v, i) => v === checked[i]));
+    let basis = "체크한 조건이 정확히 같은";
+    if (group.length < 15) {
+      group = rows.filter(r => ageOk(r) && (score >= 4 ? r._score >= 4 : r._score === score));
+      basis = `가족력 점수가 같은(${score >= 4 ? "4+" : score}점)`;
+    }
+    const rt = rate(group);
+    resultEl.rate.textContent = pct(rt, 0);
+    resultEl.meter.style.width = Math.min(100, rt * 100) + "%";
+    let v, color, why;
+    if (score >= 3) { v = "🚨 진짜 가족 같은 회사"; color = C.red; why = "탈출을 진지하게 고민해도 데이터가 편을 들어줍니다."; }
+    else if (score === 2) { v = "⚠️ 먼 친척 같은 회사"; color = "#b86a00"; why = "아직은 버틸 만하지만, 증상 하나만 더 늘면 이직률이 확 뜁니다."; }
+    else { v = "✅ 남남 같은(건강한) 회사"; color = C.good || "#008a17"; why = "적당한 거리감이 오히려 사람을 오래 붙잡습니다."; }
+    resultEl.verdict.textContent = v; resultEl.verdict.style.color = color; resultEl.rate.style.color = color;
+    resultEl.why.textContent = why;
+    resultEl.n.textContent = `근거: ${basis} ${ageGroup === "mz" ? "30세 이하" : "31세 이상"} 직원 ${group.length}명 중 ${group.filter(r => r["이직"] === 1).length}명 퇴사`;
+  }
+  document.querySelectorAll("#check-items input").forEach(c => c.addEventListener("change", updateDetector));
+  document.querySelectorAll("#age-seg button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#age-seg button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on"); ageGroup = b.dataset.v; updateDetector();
+  }));
+  updateDetector();
+
+  // ---------- 결론 ----------
+  const otSt = symStats[0];
+  document.getElementById("conclusion-list").innerHTML = `
+    <li><b>"가족 같은" 조건은 실제로 사람을 내보낸다.</b> 증상 0개 ${pct(all0)} → 3개 이상 ${pct(all3)}.</li>
+    <li><b>그 중심엔 야근이 있다.</b> 야근하는 직원의 이직률은 ${pct(otSt.ry)}로 안 하는 직원의 ${(otSt.ry / otSt.rn).toFixed(1)}배이며, 동료와 사이가 좋아도 상쇄되지 않는다.</li>
+    <li><b>MZ는 더 민감하다.</b> 30세 이하가 야근까지 하면 이직률 ${pct(mo, 0)}. 같은 가족력 점수에서도 MZ가 언제나 더 많이 떠난다.</li>`;
+}
+
+/* =====================================================================
+   5. Q&A 게시판 (Supabase REST API, 미설정 시 localStorage)
+   ===================================================================== */
+const DB_ON = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+const LS_KEY = "family-company-qa";
+const dbHeaders = { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+
+async function fetchComments() {
+  if (!DB_ON) return JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/comments?select=*&order=created_at.desc&limit=200`, { headers: dbHeaders });
+  if (!res.ok) throw new Error("DB 읽기 실패 " + res.status);
+  return res.json();
+}
+async function addComment(c) {
+  if (!DB_ON) {
+    const all = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+    all.unshift({ ...c, id: Date.now(), created_at: new Date().toISOString() });
+    localStorage.setItem(LS_KEY, JSON.stringify(all)); return;
+  }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/comments`, {
+    method: "POST", headers: { ...dbHeaders, Prefer: "return=minimal" }, body: JSON.stringify(c)
+  });
+  if (!res.ok) throw new Error("DB 저장 실패 " + res.status);
+}
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+async function renderComments() {
+  const list = document.getElementById("qa-list");
+  try {
+    const items = await fetchComments();
+    document.getElementById("qa-count").textContent = items.length;
+    list.innerHTML = items.length ? items.map(it => `
+      <div class="qa-item">
+        <div class="meta"><span class="kind ${it.kind === "질문" ? "q" : ""}">${esc(it.kind)}</span><b style="color:var(--ink)">${esc(it.nickname)}</b>
+          <span>${new Date(it.created_at).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })}</span></div>
+        <div class="body">${esc(it.content)}</div>
+      </div>`).join("")
+      : `<div class="qa-item" style="color:var(--ink-3)">아직 글이 없습니다. 첫 가족회의 안건을 올려주세요.</div>`;
+  } catch (e) {
+    list.innerHTML = `<div class="qa-item" style="color:var(--red)">게시판을 불러오지 못했습니다: ${esc(e.message)}</div>`;
+  }
+}
+function initQA() {
+  const badge = document.getElementById("db-badge");
+  badge.className = "db-badge " + (DB_ON ? "on" : "off");
+  badge.textContent = DB_ON ? "DB 연결됨 (Supabase)" : "DB 미연결: 임시 저장 모드";
+  document.getElementById("qa-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = document.getElementById("qa-submit");
+    const nickname = document.getElementById("qa-name").value.trim();
+    const content = document.getElementById("qa-body").value.trim();
+    const kind = document.getElementById("qa-kind").value;
+    if (!nickname || !content) return;
+    btn.disabled = true;
+    try {
+      await addComment({ nickname, kind, content });
+      document.getElementById("qa-body").value = "";
+      await renderComments();
+    } catch (err) { alert(err.message); }
+    btn.disabled = false;
+  });
+  document.getElementById("qa-refresh").addEventListener("click", renderComments);
+  renderComments();
+}
+
+/* =====================================================================
+   6. 시작
+   ===================================================================== */
+(async () => {
+  initQA();
+  const st = document.getElementById("data-status");
+  try {
+    const rows = await loadSheet();
+    render(rows);
+    const t = new Date().toLocaleString("ko-KR");
+    st.className = "status ok";
+    st.textContent = `● Google Sheets 연결 · ${rows.length.toLocaleString()}행`;
+    st.title = "불러온 시각: " + t;
+    document.getElementById("footer-time").textContent = "마지막 데이터 로드: " + t;
+    document.getElementById("loading").remove();
+  } catch (e) {
+    console.error(e);
+    st.className = "status err"; st.textContent = "데이터 연결 실패";
+    document.getElementById("loading-msg").innerHTML =
+      `시트를 불러오지 못했습니다 (${esc(e.message)}).<br>인터넷 연결을 확인하고 새로고침해 주세요.`;
+    document.querySelector("#loading .spin").style.display = "none";
+  }
+})();
+</script>
+</body>
+</html>
