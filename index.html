@@ -92,6 +92,7 @@ section{padding-top:76px;padding-bottom:20px}
 .pair{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;font-family:"Black Han Sans";font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-top:6px}
 .pair span{font-family:"Pretendard";font-size:14px;color:var(--ink2);font-weight:600}
 .pair b{margin-left:auto;font-weight:400}
+@media (max-width:860px){.pair{flex-wrap:wrap;font-size:20px;gap:2px 10px}}
 .pol{background:#fff;padding:12px 12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.16);transform:rotate(-1.2deg);position:relative}
 .pol:nth-of-type(even){transform:rotate(1.1deg)}
 .pol::before{content:"";position:absolute;left:50%;top:-12px;width:90px;height:24px;margin-left:-45px;background:rgba(254,229,0,.6);transform:rotate(-3deg)}
@@ -177,6 +178,22 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
 #loading{position:fixed;inset:0;background:#14110e;color:#e9dcc6;z-index:50;display:grid;place-items:center;text-align:center;padding:20px;font-family:"Gowun Batang";font-size:18px}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (max-width:860px){.score table{font-size:12.5px}.score th,.score td{padding:10px 4px}.score .w{font-size:16px}.score .num{white-space:normal}.tug{grid-template-columns:76px minmax(0,1fr) 76px;padding:20px 8px}.side b{font-size:20px}.side em{font-size:22px}.corners,.rooms,.album,.bldgs,.resign{grid-template-columns:1fr}.room{height:400px}.qa-form{grid-template-columns:1fr 1fr}.qa-form textarea,.qa-form .btn{grid-column:1/-1}.qa-form textarea{height:88px}}
+.how{font:inherit;font-size:13px;font-weight:700;background:transparent;border:1.5px dashed var(--ink2);color:var(--ink2);padding:5px 12px;cursor:pointer;margin-left:auto}
+.how:hover{border-style:solid;color:var(--ink)}
+.ring .how{display:block;margin:14px auto 0;color:#cfc6b8;border-color:#7d7366}
+dialog#howto{max-width:780px;width:calc(100% - 24px);border:2px solid var(--ink);padding:0;background:var(--paper);color:var(--ink)}
+dialog#howto::backdrop{background:rgba(20,17,14,.6)}
+.mhd{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--yel);padding:12px 18px;font-family:"Black Han Sans";font-size:20px;position:sticky;top:0}
+.mhd button{font:inherit;font-size:15px;background:var(--yel);color:var(--ink);border:0;padding:6px 14px;cursor:pointer}
+.mbody{padding:18px 22px 26px;max-height:78vh;overflow:auto;font-size:15px;line-height:1.65}
+.mbody h4{font-family:"Black Han Sans";font-weight:400;font-size:19px;margin:20px 0 6px}
+.mbody h4:first-child{margin-top:0}
+.mbody table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0}
+.mbody th,.mbody td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.mbody th{background:#efe6d4}
+.mbody .lec{display:inline-block;font-size:11.5px;font-weight:700;background:var(--ink);color:#fff;padding:1px 7px;margin-right:4px}
+.mbody .hy{background:#fff;border-left:4px solid var(--jeong);padding:8px 12px;margin:6px 0}
+.mbody ul{padding-left:20px;margin:4px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -185,7 +202,8 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
 
 <nav class="top"><div class="wrap">
   <b>정으로 <span style="color:var(--yel)">붙잡나</span></b>
-  <a href="#tug">줄다리기</a><a href="#r1">1R 야근</a><a href="#r2">2R 월급</a><a href="#r3">3R 환경</a><a href="#judge">판정</a><a href="#resign">사직서</a><a href="#qa">Q&amp;A</a>
+  <a href="#tug">줄다리기</a><a href="#r1">1R 야근</a><a href="#r2">2R 월급</a><a href="#r3">3R 사무실</a><a href="#judge">판정</a><a href="#resign">사직서</a><a href="#qa">Q&amp;A</a>
+  <button class="how" style="margin-left:0;color:#cfc6b8;border-color:#7d7366" data-how="all">분석 방법</button>
   <span class="live" id="live">시트 연결 중</span>
 </div></nav>
 
@@ -199,16 +217,18 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
     <div class="corner cc"><h3 class="c">조건팀</h3><div id="fc"></div></div>
   </div>
   <button class="gong" id="gong">🔔 공 울리기</button>
+  <button class="how" data-how="corners">📋 선수 소개는 어떻게 계산했나</button>
 </header>
 
 <main>
 <section id="tug" class="wrap">
   <div class="rd">몸풀기 · 줄다리기</div>
   <h2>누가 더 세게 당기나</h2>
+  <div class="axis"><button class="how" style="margin-left:0" data-how="tug">📋 분석 방법</button></div>
   <div class="tug">
-    <div class="side j"><b>정팀</b><span>동료관계 · 업무환경</span><em id="tj">?</em></div>
+    <div class="side j"><b>정팀</b><span>동료관계 (1명)</span><em id="tj">?</em></div>
     <div class="field"><div class="mid"></div><div class="rope" id="rope"><div class="flag"></div></div></div>
-    <div class="side c"><b>조건팀</b><span>야근 · 월급</span><em id="tc">?</em></div>
+    <div class="side c"><b>조건팀</b><span>야근 · 월급 · 사무실 (3명)</span><em id="tc">?</em></div>
   </div>
   <button class="tugbtn" id="tugbtn">▶ 줄 당기기</button>
   <div class="tugnote" id="tugnote"></div>
@@ -217,34 +237,36 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
 <section id="r1" class="wrap">
   <div class="rd">ROUND 1 · 정 vs 야근</div>
   <h2>팀 단톡방 20명, 그 후</h2>
-  <div class="axis"><span>가로: 동료관계</span><span>세로: 야근</span><span class="st" id="mod1"></span></div>
+  <div class="axis"><span>가로: 동료관계</span><span>세로: 야근</span><span class="st" id="mod1"></span><button class="how" data-how="r1">📋 분석 방법</button></div>
   <div class="rooms" id="rooms"></div>
   <div class="btnline"><button class="chip" id="replay">▶ 다시 보기</button></div>
 </section>
 
 <section id="r2" class="wrap">
   <div class="rd">ROUND 2 · 정 vs 월급</div>
-  <h2>신입 동기 단체사진, 몇 명이 빠졌나</h2>
-  <div class="axis"><span class="st">같은 직급(G1)끼리만 비교</span><span id="g1n"></span></div>
+  <h2>100명 단체사진, 월급이 낮으면 몇 명이 빠지나</h2>
+  <div class="axis"><span>사진 한 장 = 그 조건 직원 100명</span><span class="st" id="mod2"></span><button class="how" data-how="r2">📋 분석 방법</button></div>
   <div class="album" id="album"></div>
 </section>
 
 <section id="r3" class="wrap">
-  <div class="rd">ROUND 3 · 정팀 에이스 등판</div>
-  <h2>사람 말고 사무실이 좋으면?</h2>
-  <div class="axis"><span>층: 업무환경 만족도</span><span class="st" id="mod3"></span></div>
+  <div class="rd">ROUND 3 · 정 vs 사무실</div>
+  <h2>사이가 좋으면 최악의 사무실도 버틸까</h2>
+  <div class="axis"><span>건물: 동료관계 · 층: 사무실 환경</span><span class="st" id="mod3"></span><button class="how" data-how="r3">📋 분석 방법</button></div>
   <div class="bldgs" id="bldgs"></div>
 </section>
 
 <section id="judge" class="wrap">
   <div class="rd">판정</div>
   <h2>심판 채점표</h2>
-  <div class="score"><div class="cp" id="cp"></div><table id="card"></table><div class="ko" id="ko">판정 중</div></div>
+  <div class="axis"><button class="how" style="margin-left:0" data-how="judge">📋 분석 방법</button></div>
+  <div class="score"><div class="cp" id="cp"></div><table id="card"></table><div class="ko" id="ko">판정 중</div><div id="ko2" style="text-align:center;font-weight:700;color:var(--ink2);margin-top:6px"></div></div>
 </section>
 
 <section id="resign" class="wrap">
   <div class="rd">우리 팀 감별기</div>
   <h2>우리 팀을 고르면, 사직서가 써집니다</h2>
+  <div class="axis"><button class="how" style="margin-left:0" data-how="resign">📋 분석 방법</button></div>
   <div class="resign">
     <div id="togs"></div>
     <div class="doc">
@@ -260,7 +282,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
   </div>
 </section>
 
-<div class="ending"><p>정은 최악만 막아줄 뿐,<br><em>붙잡는 건 퇴근 시간</em></p></div>
+<div class="ending"><p>정은 최악만 아니면 충분,<br><em>붙잡는 건 퇴근 시간</em></p></div>
 
 <section id="qa" class="wrap">
   <div class="rd">관중석 Q&amp;A</div>
@@ -275,6 +297,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
   <div class="qa-list" id="ql"></div>
 </section>
 </main>
+<dialog id="howto"><div class="mhd"><span id="mtitle"></span><button id="mclose">닫기 ✕</button></div><div class="mbody" id="mbody"></div></dialog>
 <footer>데이터: IBM HR Analytics Employee Attrition &amp; Performance · 교수자 제공 Google Sheets에서 실시간 로드 · 게시판: Supabase<br><span id="ft"></span></footer>
 
 <script>
@@ -288,16 +311,19 @@ const rate = a => a.length ? a.filter(r => r["이직"] === 1).length / a.length 
 const quit = a => a.filter(r => r["이직"] === 1).length;
 const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
 const pp = x => (x * 100).toFixed(1) + "%p";
+const sp = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1) + "%p";
 const fp = p => p < .001 ? "p < .001" : "p = " + p.toFixed(p < .01 ? 3 : 2).replace(/^0/, "");
 const PERSON = `<circle fill="currentColor" cx="10" cy="6" r="4.5"/><path fill="currentColor" d="M3 14.5c0-1.4 1.1-2.5 2.5-2.5h9c1.4 0 2.5 1.1 2.5 2.5V22h-2.6v6.5H5.6V22H3z"/>`;
 const person = cls => `<svg viewBox="0 0 20 30" aria-hidden="true" class="${cls}">${PERSON}</svg>`;
-let LOW = 0;
+let LOW = 0, ROWS = [];
+/* 정 = 동료관계만족도 하나. 조건 = 야근, 월급, 사무실 환경 */
 const F = {
-  rel: r => r["동료관계만족도"] >= 2,
-  env: r => r["업무환경만족도"] >= 2,
+  rel: r => r["동료관계만족도"] >= 2,   // 사이 괜찮음(2~4점). 1점 = 사이 최악
+  env: r => r["업무환경만족도"] >= 2,   // 사무실 괜찮음(2~4점). 1점 = 사무실 최악
   ot: r => r["야근여부"] === "Yes",
   low: r => r["월급여"] <= LOW,
 };
+const NM = {rel:"동료관계 최악", ot:"야근", low:"월급 하위 25%", env:"사무실 최악"};
 
 /* 스티커: 직접 그린 말랑이 */
 function sticker(kind) {
@@ -318,7 +344,7 @@ function sticker(kind) {
   return `<svg class="stk" viewBox="0 0 64 64" aria-hidden="true">${face}${eyes}${mouth}${extra}</svg>`;
 }
 
-/* 회귀분석 (선형확률모형, 통제변수 포함) */
+/* 회귀분석: 이직(0/1)을 종속변수로 한 다중회귀(선형확률모형) */
 function ols(X, y) {
   const n = X.length, k = X[0].length;
   const A = Array.from({length: k}, () => new Array(2 * k).fill(0));
@@ -337,33 +363,42 @@ function ols(X, y) {
   let sse = 0, sst = 0;
   for (let i = 0; i < n; i++) { const yh = X[i].reduce((s, v, j) => s + v * beta[j], 0); sse += (y[i] - yh) ** 2; sst += (y[i] - my) ** 2; }
   const s2 = sse / (n - k);
-  const se = inv.map((r, j) => Math.sqrt(s2 * r[j]));
-  return {beta, se, r2: 1 - sse / sst};
+  const cov = inv.map(r => r.map(v => v * s2));
+  return {beta, cov, se: cov.map((r, j) => Math.sqrt(r[j])), r2: 1 - sse / sst, n, k};
 }
 const phi = z => { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2); const p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
 const pv = (b, se) => 2 * (1 - phi(Math.abs(b / se)));
-let STAT = {};
+let S = {};
 function analyze(rows) {
-  const lv = col => [...new Set(rows.map(r => r[col]))].sort().slice(1);
+  const lv = col => [...new Set(rows.map(r => r[col]))].sort();
   const L = {g: lv("직급"), j: lv("직무"), m: lv("결혼여부")};
-  const ctrl = r => [...L.g.map(v => +(r["직급"] === v)), ...L.j.map(v => +(r["직무"] === v)), ...L.m.map(v => +(r["결혼여부"] === v)), r["나이"], r["근속년수(회사)"], r["주식옵션수준"]];
+  const ctrl = r => [...L.g.slice(1).map(v => +(r["직급"] === v)), ...L.j.slice(1).map(v => +(r["직무"] === v)), ...L.m.slice(1).map(v => +(r["결혼여부"] === v)), r["나이"], r["근속년수(회사)"], r["주식옵션수준"]];
   const y = rows.map(r => r["이직"]);
-  const v = r => ({ot: +F.ot(r), low: +F.low(r), rel: +!F.rel(r), env: +!F.env(r)});
-  const fit = f => ols(rows.map(r => [1, ...f(v(r)), ...ctrl(r)]), y);
-  const main = fit(x => [x.ot, x.low, x.rel, x.env]);
-  const eff = {}; ["ot", "low", "rel", "env"].forEach((k, i) => eff[k] = {b: main.beta[i + 1], p: pv(main.beta[i + 1], main.se[i + 1])});
+  const V = rows.map(r => ({rel: +!F.rel(r), ot: +F.ot(r), low: +F.low(r), env: +!F.env(r)}));
+  const C = rows.map(ctrl);
+  const fit = f => ols(V.map((v, i) => [1, ...f(v), ...C[i]]), y);
+  const K = ["rel", "ot", "low", "env"];
+  const main = fit(v => K.map(k => v[k]));
+  const eff = {}; K.forEach((k, i) => eff[k] = {b: main.beta[i + 1], se: main.se[i + 1], p: pv(main.beta[i + 1], main.se[i + 1])});
+  const diff = {}; ["ot", "low", "env"].forEach((k, i) => {
+    const a = 1, c = i + 2, d = main.beta[a] - main.beta[c];
+    const se = Math.sqrt(main.cov[a][a] + main.cov[c][c] - 2 * main.cov[a][c]); diff[k] = {d, p: pv(d, se)};
+  });
   const base = fit(() => []).r2;
-  const dC = fit(x => [x.ot, x.low]).r2 - base, dJ = fit(x => [x.rel, x.env]).r2 - base;
-  const inter = (a, c) => { const m = fit(x => [x.ot, x.low, x.rel, x.env, x[a] * x[c]]); return pv(m.beta[5], m.se[5]); };
-  STAT = {eff, dC, dJ, base, m1: inter("ot", "rel"), m3: inter("ot", "env")};
+  const dr = f => fit(f).r2 - base;
+  const dJ = dr(v => [v.rel]), dC = dr(v => [v.ot, v.low, v.env]), per = {};
+  K.forEach(k => per[k] = dr(v => [v[k]]));
+  const inter = {}; ["ot", "low", "env"].forEach(x => { const m = fit(v => [...K.map(k => v[k]), v.rel * v[x]]); inter[x] = {b: m.beta[5], p: pv(m.beta[5], m.se[5])}; });
+  const cells = x => { const g = (a, b) => rows.filter(r => !F.rel(r) === a && (x === "env" ? !F.env(r) : F[x](r)) === b); return [[g(false, false), g(false, true)], [g(true, false), g(true, true)]]; };
+  S = {eff, diff, base, full: main.r2, dJ, dC, per, inter, cells: {ot: cells("ot"), low: cells("low"), env: cells("env")}, L, n: rows.length};
 }
 
 /* 대진표 */
 function drawCorners(rows) {
-  const two = (nm, sub, f) => ({nm, sub, a: rate(rows.filter(r => !f(r))), b: rate(rows.filter(f))});
+  const two = (nm, sub, bad) => ({nm, sub, a: rate(rows.filter(bad)), b: rate(rows.filter(r => !bad(r)))});
   const fighters = {
-    fj: [two("동료관계", "최악(1점) vs 나머지", F.rel), two("업무환경", "최악(1점) vs 나머지", F.env)],
-    fc: [two("야근", "야근함 vs 안 함", r => !F.ot(r)), two("월급", "하위 25% vs 나머지", r => !F.low(r))],
+    fj: [two("동료관계", "최악(1점) vs 2~4점", r => !F.rel(r))],
+    fc: [two("야근", "야근함 vs 안 함", F.ot), two("월급", "하위 25% vs 나머지 75%", F.low), two("사무실 환경", "최악(1점) vs 2~4점", r => !F.env(r))],
   };
   const mx = Math.max(...Object.values(fighters).flat().map(f => f.a - f.b));
   for (const [id, list] of Object.entries(fighters)) {
@@ -375,32 +410,36 @@ function drawCorners(rows) {
 
 /* 줄다리기: 설명력(ΔR²) */
 function setupTug() {
-  const j = STAT.dJ, c = STAT.dC;
+  const j = S.dJ, c = S.dC;
+  const lab = `<small style="display:block;font:600 12px Pretendard;color:var(--ink2)">설명력 ΔR²</small>`;
   $("tugbtn").addEventListener("click", () => {
     $("tugbtn").disabled = true; $("tugnote").textContent = "영차… 영차…";
     const rope = $("rope"); rope.classList.add("shake");
     setTimeout(() => {
       rope.classList.remove("shake");
       rope.style.transform = `translateX(${((c - j) / (c + j) * 40).toFixed(1)}%)`;
-      $("tj").innerHTML = (j * 100).toFixed(1) + `%<small style="display:block;font:600 12px Pretendard;color:var(--ink2)">설명력 ΔR²</small>`; $("tc").innerHTML = (c * 100).toFixed(1) + `%<small style="display:block;font:600 12px Pretendard;color:var(--ink2)">설명력 ΔR²</small>`;
+      $("tj").innerHTML = (j * 100).toFixed(1) + "%" + lab; $("tc").innerHTML = (c * 100).toFixed(1) + "%" + lab;
       $("tugnote").textContent = c > j ? `조건팀이 ${(c / j).toFixed(1)}배 세게 당겼다` : `정팀이 ${(j / c).toFixed(1)}배 세게 당겼다`;
       $("tugbtn").textContent = "↺ 다시"; $("tugbtn").disabled = false;
     }, 1300);
   });
 }
+const MT = {ot:"야근", low:"낮은 월급", env:"나쁜 사무실"};
+const modTxt = x => `정이 ${MT[x]}의 타격을 줄여주나? 상호작용 ${fp(S.inter[x].p)} · ${S.inter[x].p < .05 ? "줄여줌" : "못 줄임"}`;
 
 /* R1 단톡방 */
 const NAMES = ["김사원","이주임","박대리","최사원","정주임","강대리","조사원","윤주임","장대리","임사원","한주임","오대리","서사원","신주임","권대리","황사원","안주임","송대리","류사원","홍주임"];
 let ROOMS = [], timers = [];
 const say = (av, who, inner) => `<div class="msg"><div class="av">${av}</div><div><div class="who">${who}</div>${inner}</div></div>`;
-function buildRooms(rows) {
-  const g = (rel, ot) => rows.filter(r => F.rel(r) === rel && F.ot(r) === ot);
+function buildRooms() {
+  const c = S.cells.ot;
   ROOMS = [
-    {nm:"사이 좋음 · 칼퇴", warm:true, g:g(true, false), chat:[say("🧑‍💼","팀장님",`<div class="bub">오늘도 수고했어요! 다들 퇴근~</div>`), say("🐹","박대리 외 1명",`<div style="display:flex;gap:4px">${sticker("heart")}${sticker("ok")}</div>`)]},
-    {nm:"사이 최악 · 칼퇴", g:g(false, false), chat:[say("🧑‍💼","팀장님",`<div class="bub">…6시입니다. 퇴근하세요.</div>`), `<div class="msg"><span class="read" style="margin-left:40px">읽음 19</span></div>`]},
-    {nm:"사이 좋음 · 야근", warm:true, g:g(true, true), chat:[say("🧑‍💼","팀장님",`<div class="bub">우리 사이 좋잖아~ 오늘도 같이 남자 ㅎㅎ</div>`), say("🐹","박대리 외 1명",`<div style="display:flex;gap:4px">${sticker("cry")}${sticker("star")}</div>`)]},
-    {nm:"사이 최악 · 야근", g:g(false, true), chat:[say("🧑‍💼","팀장님",`<div class="bub">오늘 다들 남으세요.</div>`)]},
+    {nm:"사이 괜찮음 · 칼퇴", warm:true, g:c[0][0], chat:[say("🧑‍💼","팀장님",`<div class="bub">오늘도 수고했어요! 다들 퇴근~</div>`), say("🐹","박대리 외 1명",`<div style="display:flex;gap:4px">${sticker("heart")}${sticker("ok")}</div>`)]},
+    {nm:"사이 최악 · 칼퇴", g:c[1][0], chat:[say("🧑‍💼","팀장님",`<div class="bub">…6시입니다. 퇴근하세요.</div>`), `<div class="msg"><span class="read" style="margin-left:40px">읽음 19</span></div>`]},
+    {nm:"사이 괜찮음 · 야근", warm:true, g:c[0][1], chat:[say("🧑‍💼","팀장님",`<div class="bub">우리 사이 좋잖아~ 오늘도 같이 남자 ㅎㅎ</div>`), say("🐹","박대리 외 1명",`<div style="display:flex;gap:4px">${sticker("cry")}${sticker("star")}</div>`)]},
+    {nm:"사이 최악 · 야근", g:c[1][1], chat:[say("🧑‍💼","팀장님",`<div class="bub">오늘 다들 남으세요.</div>`)]},
   ];
+  $("mod1").textContent = modTxt("ot");
 }
 function playRooms(anim) {
   timers.forEach(clearTimeout); timers = [];
@@ -420,81 +459,75 @@ function playRooms(anim) {
   });
 }
 
-/* R2 단체사진: G1 동기 100명 */
-function drawAlbum(rows) {
-  const g1 = rows.filter(r => r["직급"] === "G1");
-  const pays = g1.map(r => r["월급여"]).sort((a, b) => a - b), med = pays[Math.floor(pays.length / 2)];
-  $("g1n").textContent = `G1 ${g1.length}명 · 월급 중간값 ${med.toLocaleString()}`;
+/* R2 단체사진: 동료관계 × 월급 */
+function drawAlbum() {
+  const c = S.cells.low;
   const d = new Date(), stamp = `'${String(d.getFullYear()).slice(2)} ${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getDate()).padStart(2, "0")}`;
   const pairs = [
-    {t:"정 대결", s:"동료관계", a:{lb:"사이 괜찮은 동기들", g:g1.filter(F.rel)}, b:{lb:"사이 최악인 동기들", g:g1.filter(r => !F.rel(r))}},
-    {t:"월급 대결", s:"같은 G1 안에서 월급", a:{lb:"월급 위쪽 절반", g:g1.filter(r => r["월급여"] > med)}, b:{lb:"월급 아래쪽 절반", g:g1.filter(r => r["월급여"] <= med)}},
+    {t:"사이 괜찮은 팀", s:"동료관계 2~4점", a:{lb:"월급 보통 이상", g:c[0][0]}, b:{lb:"월급 하위 25%", g:c[0][1]}},
+    {t:"사이 최악인 팀", s:"동료관계 1점", a:{lb:"월급 보통 이상", g:c[1][0]}, b:{lb:"월급 하위 25%", g:c[1][1]}},
   ];
-  $("album").innerHTML = pairs.map(p => `<div class="pair">${p.t}<span>${p.s}</span><b>${pp(rate(p.b.g) - rate(p.a.g))}</b></div>` + [p.a, p.b].map(c => {
-    const out = Math.round(rate(c.g) * 100), order = [...Array(100).keys()].sort((x, y) => ((x * 37) % 101) - ((y * 37) % 101)).slice(0, out), gone = new Set(order);
+  $("album").innerHTML = pairs.map(p => `<div class="pair">${p.t}<span>${p.s} · 월급이 낮으면</span><b>${sp(rate(p.b.g) - rate(p.a.g))}</b></div>` + [p.a, p.b].map(c => {
+    const out = Math.round(rate(c.g) * 100), gone = new Set([...Array(100).keys()].sort((x, y) => ((x * 37) % 101) - ((y * 37) % 101)).slice(0, out));
     let rowsH = ""; for (let r = 0; r < 5; r++) { let s = ""; for (let i = 0; i < 20; i++) s += person(gone.has(r * 20 + i) ? "g" : ""); rowsH += `<div class="row" style="width:${80 + r * 5}%">${s}</div>`; }
     return `<div class="pol"><div class="shot"><div class="rows">${rowsH}</div><div class="flash"></div><div class="date">${stamp}</div></div>
       <div class="cap"><div class="lb">${c.lb}</div><div class="n">${out}명 빠짐<small>100명 환산 · 실제 ${c.g.length}명 중 ${quit(c.g)}명</small></div></div></div>`;
   }).join("")).join("");
+  $("mod2").textContent = modTxt("low");
 }
 function animAlbum() {
-  document.querySelectorAll(".shot").forEach((s, k) => {
-    setTimeout(() => {
-      s.querySelector(".flash").classList.add("go");
-      s.querySelectorAll("svg.g").forEach((p, i) => setTimeout(() => p.classList.add("gone"), 500 + i * 22));
-    }, k * 450);
-  });
+  document.querySelectorAll(".shot").forEach((s, k) => setTimeout(() => {
+    s.querySelector(".flash").classList.add("go");
+    s.querySelectorAll("svg.g").forEach((p, i) => setTimeout(() => p.classList.add("gone"), 500 + i * 22));
+  }, k * 450));
 }
 
-/* R3 칼퇴동 vs 야근동 */
-function drawBldgs(rows) {
-  const nm = {4:"쾌적", 3:"괜찮음", 2:"그저 그럼", 1:"최악"};
-  $("bldgs").innerHTML = [false, true].map(ot => {
-    const part = rows.filter(r => F.ot(r) === ot);
-    return `<div><div class="roof">${ot ? "야근동" : "칼퇴동"}<small>${part.length}명 · 이직률 ${pct(rate(part))}</small></div><div class="bldg ${ot ? "ot" : ""}">` + [4, 3, 2, 1].map(v => {
-      const g = part.filter(r => r["업무환경만족도"] === v), out = Math.round(rate(g) * 20);
+/* R3 동료관계 × 사무실 환경 */
+function drawBldgs() {
+  const c = S.cells.env;
+  $("bldgs").innerHTML = [0, 1].map(a => {
+    const all = [...c[a][0], ...c[a][1]];
+    return `<div><div class="roof">${a ? "사이 최악인 팀" : "사이 괜찮은 팀"}<small>동료관계 ${a ? "1점" : "2~4점"} · ${all.length}명</small></div><div class="bldg ${a ? "ot" : ""}">` + [0, 1].map(b => {
+      const g = c[a][b], out = Math.round(rate(g) * 20);
       let s = ""; for (let i = 0; i < 20; i++) s += person(i >= 20 - out ? "out" : "");
-      return `<div class="floor"><div class="fl">${v}F</div><div class="ppl">${s}</div><div class="pc">${pct(rate(g), 0)}</div><div class="nm">사무실 ${nm[v]} · ${g.length}명 중 ${quit(g)}명</div></div>`;
+      return `<div class="floor"><div class="fl">${b ? "1F" : "2F"}</div><div class="ppl">${s}</div><div class="pc">${pct(rate(g), 0)}</div><div class="nm">${b ? "최악의 사무실 (1점)" : "괜찮은 사무실 (2~4점)"} · ${g.length}명 중 ${quit(g)}명</div></div>`;
     }).join("") + `</div><div class="ground"></div></div>`;
   }).join("");
+  $("mod3").textContent = modTxt("env");
 }
 
 /* 판정 */
 function drawJudge() {
-  const e = STAT.eff;
-  $("cp").textContent = "직급 · 나이 · 근속 · 직무 · 결혼 · 스톡옵션을 같게 맞추고 잰 펀치 (이직률이 몇 %p 오르나)";
-  const rounds = [
-    {n:"1R 정 vs 야근", j:e.rel, c:e.ot, jl:"동료관계 최악", cl:"야근"},
-    {n:"2R 정 vs 월급", j:e.rel, c:e.low, jl:"동료관계 최악", cl:"월급 하위 25%"},
-    {n:"3R 업무환경 vs 야근", j:e.env, c:e.ot, jl:"업무환경 최악", cl:"야근"},
-  ];
-  let cw = 0, jw = 0;
-  $("card").innerHTML = `<tr><th>라운드</th><th class="j">정팀 펀치</th><th class="c">상대 펀치</th><th>승자</th></tr>` + rounds.map(x => {
-    const jWin = x.j.b > x.c.b; if (jWin) jw++; else cw++;
-    const w = jWin ? `<span class="w j">정팀</span>` : `<span class="w c">조건팀</span>`;
-    return `<tr><td>${x.n}</td><td class="num">${x.jl}<br><b>+${pp(x.j.b)}</b><small>${fp(x.j.p)}</small></td><td class="num">${x.cl}<br><b>+${pp(x.c.b)}</b><small>${fp(x.c.p)}</small></td><td>${w}</td></tr>`;
+  const e = S.eff;
+  $("cp").textContent = "직급 · 직무 · 결혼 · 나이 · 근속 · 스톡옵션, 그리고 나머지 선수들까지 같게 맞추고 잰 펀치 (이직률이 몇 %p 오르나)";
+  const rounds = [["1R 정 vs 야근", "ot"], ["2R 정 vs 월급", "low"], ["3R 정 vs 사무실", "env"]];
+  let cw = 0, jw = 0, dr = 0, blocked = 0;
+  $("card").innerHTML = `<tr><th>라운드</th><th class="j">정 펀치</th><th class="c">조건 펀치</th><th>펀치 승자</th><th>정이 막아냈나</th></tr>` + rounds.map(([n, k]) => {
+    const df = S.diff[k], it = S.inter[k];
+    let w; if (df.p < .05) { if (df.d > 0) { jw++; w = `<span class="w j">정팀</span>`; } else { cw++; w = `<span class="w c">조건팀</span>`; } } else { dr++; w = `<span class="w" style="color:var(--ink2)">무승부</span>`; }
+    const blk = it.p < .05 && it.b < 0; if (blk) blocked++;
+    return `<tr><td>${n}</td><td class="num">${NM.rel}<br><b>+${pp(e.rel.b)}</b><small>${fp(e.rel.p)}</small></td><td class="num">${NM[k]}<br><b>+${pp(e[k].b)}</b><small>${fp(e[k].p)}</small></td><td>${w}<small style="display:block;font-size:11.5px;color:var(--ink2)">차이 ${fp(df.p)}</small></td><td class="num">${blk ? "막아냄" : "못 막음"}<small>${fp(it.p)}</small></td></tr>`;
   }).join("");
-  $("ko").textContent = cw > jw ? `조건 ${cw} : ${jw} 판정승` : cw < jw ? `정 ${jw} : ${cw} 판정승` : "무승부";
-  $("mod1").textContent = `정이 야근을 버티게 해주나? 상호작용 ${fp(STAT.m1)}`;
-  $("mod3").textContent = `업무환경 × 야근 상호작용 ${fp(STAT.m3)}`;
+  $("ko").textContent = cw > jw ? `조건 판정승 · ${cw}승 ${dr}무` : cw < jw ? `정 판정승 · ${jw}승 ${dr}무` : `무승부`;
+  $("ko2").textContent = blocked ? `정이 막아낸 조건 ${blocked}개` : "정이 막아낸 조건: 0개";
 }
 
 /* 감별기 → 사직서 */
 const Q = [
-  {k:"rel", t:"팀 분위기는?", y:"괜찮음", n:"최악", why:"팀원끼리 사이가 최악이라서", nm:"동료관계"},
-  {k:"env", t:"사무실 환경은?", y:"괜찮음", n:"최악", why:"사무실 환경이 최악이라서", nm:"업무환경"},
+  {k:"rel", t:"팀 분위기는?", y:"괜찮음 (2~4점)", n:"최악 (1점)", why:"팀원끼리 사이가 최악이라서", nm:"동료관계"},
+  {k:"env", t:"사무실 환경은?", y:"괜찮음 (2~4점)", n:"최악 (1점)", why:"사무실 환경이 최악이라서", nm:"사무실"},
   {k:"ot", t:"야근은?", y:"한다", n:"안 한다", why:"매일 야근이라서", bad:true, nm:"야근"},
   {k:"low", t:"월급은?", y:"하위 25%", n:"보통 이상", why:"월급이 하위 25%라서", bad:true, nm:"월급"},
 ];
 const ST = {rel:true, env:true, ot:false, low:false};
+const SETS = [["rel", "env", "ot", "low"], ["rel", "ot", "low"], ["env", "ot", "low"], ["ot", "low"], ["ot"]];
 function drawResign(rows) {
   $("togs").innerHTML = Q.map(q => `<div class="tog"><div class="t">${q.t}</div><div class="opts">
     <button data-k="${q.k}" data-v="1">${q.y}</button><button data-k="${q.k}" data-v="0">${q.n}</button></div></div>`).join("");
-  const sets = [["rel", "env", "ot", "low"], ["rel", "ot", "low"], ["env", "ot", "low"], ["ot", "low"], ["ot"]];
   const upd = () => {
     document.querySelectorAll(".tog button").forEach(b => b.classList.toggle("on", ST[b.dataset.k] === (b.dataset.v === "1")));
     let keys, g;
-    for (keys of sets) { g = rows.filter(r => keys.every(k => F[k](r) === ST[k])); if (g.length >= 20) break; }
+    for (keys of SETS) { g = rows.filter(r => keys.every(k => F[k](r) === ST[k])); if (g.length >= 20) break; }
     const rt = rate(g);
     const rs = Q.filter(q => q.bad ? ST[q.k] : !ST[q.k]).map(q => "· " + q.why);
     $("d-reason").innerHTML = rs.length ? rs.join("<br>") : '<span style="color:#b9ad99">· 딱히 없음</span>';
@@ -509,6 +542,114 @@ function drawResign(rows) {
   const d = new Date(); $("d-date").textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 · 위 본인 (인)`;
   upd();
 }
+
+/* 분석 방법 (클릭하면 열림) */
+const lec = t => `<span class="lec">${t}</span>`;
+const tbl = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const grp = (lb, g) => [lb, g.length + "명", quit(g) + "명", pct(rate(g))];
+const CTRL = "직급(G1~G5), 직무(9종), 결혼여부(기혼·미혼·이혼), 나이, 이 회사 근속년수, 주식옵션 수준(0~3)";
+function cellTable(x, rowLab, colLab) {
+  const c = S.cells[x];
+  return tbl(["", colLab[0], colLab[1], `${colLab[1]}일 때 더 나간 비율`],
+    [0, 1].map(a => [rowLab[a], ...[0, 1].map(b => `${c[a][b].length}명 중 ${quit(c[a][b])}명<br><b>${pct(rate(c[a][b]))}</b>`), `<b>${sp(rate(c[a][1]) - rate(c[a][0]))}</b>`]));
+}
+function roundHow(x, title, colLab) {
+  const it = S.inter[x], c = S.cells[x];
+  const g0 = rate(c[0][1]) - rate(c[0][0]), g1 = rate(c[1][1]) - rate(c[1][0]);
+  return `<h4>이 라운드가 묻는 것</h4>
+  <p>"동료와 사이가 괜찮으면 ${title}의 타격이 줄어드나?" 정이 사람을 붙잡는 힘이 있다면, 사이 괜찮은 팀에서는 ${title}이 있어도 덜 떠나야 해요.</p>
+  <h4>가설 ${lec("3강 조절변수")}${lec("8강 가설검정")}</h4>
+  <div class="hy">H0: 정(동료관계)은 ${title}과 이직의 관계를 바꾸지 못한다 (조절효과 = 0)<br>H1: 정이 ${title}과 이직의 관계를 바꾼다 (조절효과 ≠ 0)<br>유의수준 α = .05</div>
+  <h4>그룹과 숫자 ${lec("11강 교차표")}</h4>
+  ${cellTable(x, ["사이 괜찮음 (동료관계 2~4점)", "사이 최악 (동료관계 1점)"], colLab)}
+  <p>사이 괜찮은 팀에서 ${title}의 차이는 <b>${sp(g0)}</b>, 사이 최악인 팀에서는 <b>${sp(g1)}</b>예요. 정이 막아준다면 위쪽 숫자가 확실히 더 작아야 해요.</p>
+  <h4>검정 방법 ${lec("12강 다중회귀")}${lec("13강 조절효과")}</h4>
+  <p>이직(그만둠 1, 남음 0)을 종속변수로 두고, 동료관계 최악·야근·월급 하위 25%·사무실 최악과 <b>"동료관계 최악 × ${title}" 곱셈항</b>을 넣었어요. 통제변수는 ${CTRL}예요. 곱셈항의 계수가 0과 다른지를 봐요.</p>
+  <p>곱셈항 계수 <b>${sp(it.b)}</b>, <b>${fp(it.p)}</b> → ${it.p < .05 ? "유의해요. H0를 기각해요." : "0.05보다 커서 H0를 기각하지 못해요."}</p>
+  <h4>해석</h4>
+  <p>${it.p < .05 ? (it.b < 0 ? `정이 ${title}의 타격을 줄여준다는 증거가 있어요.` : `사이가 최악이면 ${title}의 타격이 더 커져요.`) : `정이 ${title}의 타격을 줄여준다는 증거는 없어요. 사이가 좋든 최악이든 ${title}은 비슷하게 사람을 떠나게 해요.`}</p>
+  <h4>한계</h4>
+  <ul><li>동료관계 1점인 사람은 ${S.cells.ot[1][0].length + S.cells.ot[1][1].length}명뿐이라 칸에 따라 수십 명밖에 안 돼요. 그래서 효과가 있어도 잡아내기 어려워요(2종 오류 위험, ${lec("8강")}).</li>
+  <li>기준을 1~2점으로 넓혀 다시 돌려도 결론은 같았어요.</li><li>한 시점 자료라 원인과 결과의 순서는 알 수 없어요(${lec("13강 인과 4조건")}).</li></ul>`;
+}
+const HOW = {
+  all: () => ["분석 설계 전체", `<h4>질문</h4><p>"그래도 우린 가족 같잖아." 회사는 정으로 사람을 붙잡을 수 있을까, 아니면 조건이 붙잡을까?</p>
+  <h4>연구 모델 ${lec("3강 연구 모델")}</h4>
+  ${tbl(["역할", "변수 (시트 칸)", "어떻게 나눴나"], [
+    ["종속변수 Y", "이직", "그만둠 1 / 남음 0 (인사 기록)"],
+    ["정 X", "동료관계만족도", "1점 = 사이 최악 / 2~4점 = 괜찮음"],
+    ["조건 X1", "야근여부", "Yes / No"],
+    ["조건 X2", "월급여", `하위 25% (${LOW.toLocaleString()} 이하) / 나머지`],
+    ["조건 X3", "업무환경만족도", "1점 = 사무실 최악 / 2~4점 = 괜찮음"],
+    ["통제변수", CTRL, "그대로 투입"]])}
+  <p>업무환경만족도는 사람 사이의 정이 아니라 일하는 환경에 대한 평가라서 조건팀에 넣었어요. 정을 직접 재는 칸은 동료관계만족도 하나예요.</p>
+  <h4>가설 ${lec("8강 가설검정")}</h4>
+  <div class="hy"><b>가설 1 (펀치 대결)</b> 다른 조건을 같게 맞췄을 때 정이 이직에 주는 영향과 각 조건이 주는 영향은 같다(H0) / 다르다(H1)</div>
+  <div class="hy"><b>가설 2 (방어, 조절효과)</b> 정은 각 조건과 이직의 관계를 바꾸지 못한다(H0) / 바꾼다(H1)</div>
+  <p>유의수준은 α = .05예요. p값이 .05보다 작으면 "우연이라 보기 어렵다"고 판단해요.</p>
+  <h4>왜 1점에서 잘랐나 ${lec("13강 곡선관계")}</h4>
+  ${tbl(["점수", "1점", "2점", "3점", "4점"], [["동료관계 이직률", ...[1, 2, 3, 4].map(v => pct(rate(ROWS.filter(r => r["동료관계만족도"] === v))))], ["업무환경 이직률", ...[1, 2, 3, 4].map(v => pct(rate(ROWS.filter(r => r["업무환경만족도"] === v))))]])}
+  <p>점수가 오를수록 꾸준히 줄지 않고, 1점에서만 튀어요. 직선이 아니라 계단 모양이라 1점과 나머지로 나눴어요.</p>
+  <h4>분석 순서</h4><ul>
+  <li>① 선수 소개: 그냥 나눠서 비교 ${lec("11강 빈도·교차")}</li>
+  <li>② 줄다리기: 팀별 설명력 비교 ${lec("13강 위계적 회귀 ΔR²")}</li>
+  <li>③ 1~3R: 정이 각 조건의 타격을 줄이나 ${lec("13강 조절효과")}</li>
+  <li>④ 채점표: 다른 조건을 맞춘 뒤 펀치 크기 비교 ${lec("12강 다중회귀")}</li></ul>
+  <h4>측정에 대해 ${lec("6강 설문문항분석")}</h4>
+  <p>이직은 인사 기록이고, 만족도는 직원 본인의 설문이에요. 원인과 결과의 응답원천이 달라서 동일방법편의 위험은 낮아요. 다만 만족도가 1문항 4점짜리라 신뢰도(크론바흐 알파)를 계산할 수 없고, 측정 오차 때문에 정의 효과가 실제보다 작게 잡혔을 수 있어요.</p>
+  <h4>한계</h4><ul><li>IBM이 만든 가상의 회사 한 곳, ${S.n.toLocaleString()}명의 자료예요. 다른 회사로 일반화할 수 없어요.</li>
+  <li>한 시점 자료라 "야근 때문에 그만둔다"는 인과는 말할 수 없고, "함께 나타난다"까지만 말해요 ${lec("13강 인과 4조건")}.</li>
+  <li>같은 직무·부서끼리 이직이 비슷한지(ICC)도 봤어요. 직무 약 .09, 부서 약 .01로 작아서, 직무는 통제변수로 넣는 정도로 충분하다고 판단했어요 ${lec("14강 다층모형")}.</li></ul>`],
+  corners: () => ["선수 소개는 어떻게 계산했나", `<p>각 선수의 숫자는 <b>나쁜 그룹의 이직률 − 나머지 그룹의 이직률</b>이에요. 아무것도 맞추지 않은 단순 비교예요 ${lec("11강 교차표")}.</p>
+  ${tbl(["선수", "그룹", "인원", "그만둔 사람", "이직률"], [
+    ["동료관계", ...grp("1점 (사이 최악)", ROWS.filter(r => !F.rel(r)))], ["", ...grp("2~4점", ROWS.filter(F.rel))],
+    ["야근", ...grp("야근 Yes", ROWS.filter(F.ot))], ["", ...grp("야근 No", ROWS.filter(r => !F.ot(r)))],
+    ["월급", ...grp(`하위 25% (${LOW.toLocaleString()} 이하)`, ROWS.filter(F.low))], ["", ...grp("나머지 75%", ROWS.filter(r => !F.low(r)))],
+    ["사무실 환경", ...grp("1점 (최악)", ROWS.filter(r => !F.env(r)))], ["", ...grp("2~4점", ROWS.filter(F.env))]])}
+  <p>막대 길이는 가장 큰 차이를 꽉 찬 막대로 놓고 비례해서 그렸어요.</p>
+  <h4>주의</h4><p>이 숫자에는 다른 조건이 섞여 있어요. 예를 들어 월급 하위 25%의 대부분이 가장 낮은 직급(G1)이라, "월급이 낮아서"인지 "신입이라서"인지 여기선 구분이 안 돼요. 그래서 채점표에서 다시 공정하게 재요.</p>`],
+  tug: () => ["줄다리기는 어떻게 계산했나", `<h4>무엇을 비교하나 ${lec("13강 위계적 회귀")}</h4>
+  <p>"누가 그만둘지 맞히는 실력"을 R²라고 해요. 아무 정보 없이 찍으면 0%, 그만둔 사람과 남은 사람을 완벽하게 가려내면 100%예요.</p>
+  <p>먼저 기본 정보(${CTRL})만으로 맞혀보고, 거기에 각 팀 정보를 얹었을 때 실력이 <b>얼마나 더 오르나(ΔR²)</b>를 비교했어요.</p>
+  ${tbl(["단계", "넣은 정보", "맞히는 실력 R²", "늘어난 양 ΔR²"], [
+    ["1단계", "기본 정보만", pct(S.base), "-"],
+    ["2단계 A", "기본 + 정팀 (동료관계 최악)", pct(S.base + S.dJ), `<b>${pct(S.dJ)}</b>`],
+    ["2단계 B", "기본 + 조건팀 (야근, 월급 하위 25%, 사무실 최악)", pct(S.base + S.dC), `<b>${pct(S.dC)}</b>`]])}
+  <p>${pct(S.dC)} ÷ ${pct(S.dJ)} ≈ <b>${(S.dC / S.dJ).toFixed(1)}배</b>가 "조건팀이 ○배 세게 당겼다"의 숫자예요.</p>
+  <h4>선수 한 명씩 따로 보면</h4>
+  ${tbl(["선수", "기본 정보에 이 선수 하나만 더했을 때 ΔR²"], ["rel", "ot", "low", "env"].map(k => [NM[k], pct(S.per[k], 2)]))}
+  <p>정팀은 선수가 1명, 조건팀은 3명이라 팀 합계는 조건팀이 유리해요. 한 명씩 보면 야근이 압도적이고, 정은 월급과 비슷하고, 사무실보다는 작아요.</p>
+  <h4>이게 뜻하는 것 / 아닌 것</h4><ul><li>뜻하는 것: 누가 그만둘지 알고 싶을 때 조건 정보가 정 정보보다 훨씬 쓸모 있어요.</li>
+  <li>아닌 것: "야근하면 ○배 더 그만둔다"는 뜻이 아니에요. 원인 증명도 아니에요.</li>
+  <li>다 넣어도 실력이 ${pct(S.full)} 정도라, 그만두는 이유 대부분은 이 데이터 밖에 있어요.</li></ul>`],
+  r1: () => ["1R 정 vs 야근 · 분석 방법", roundHow("ot", "야근", ["칼퇴 (야근 No)", "야근 (Yes)"]) + `<h4>화면 읽는 법</h4><p>방마다 20명이라고 치고, 실제 이직률 × 20을 반올림한 만큼 "OO님이 나갔습니다"가 떠요. 이름은 가짜이고 사람 수만 데이터예요.</p>`],
+  r2: () => ["2R 정 vs 월급 · 분석 방법", roundHow("low", "월급 하위 25%", ["월급 보통 이상", "월급 하위 25%"]) + `<h4>화면 읽는 법</h4><p>사진 한 장은 그 조건 직원 100명이라고 친 거예요. 점선은 그만둔 자리예요. 월급 하위 25%의 대부분이 G1 직급이라 직급 효과가 섞일 수 있는데, 위 검정에서는 직급을 통제했어요 ${lec("13강 다중공선성")}.</p>`],
+  r3: () => ["3R 정 vs 사무실 · 분석 방법", roundHow("env", "최악의 사무실", ["괜찮은 사무실 (2~4점)", "최악의 사무실 (1점)"]) + `<h4>화면 읽는 법</h4><p>건물 하나가 팀 하나예요(왼쪽 사이 괜찮음, 오른쪽 사이 최악). 2층은 괜찮은 사무실, 1층은 최악의 사무실이에요. 층마다 20명 중 빨간 사람이 그만둔 비율이에요.</p>`],
+  judge: () => ["채점표는 어떻게 매겼나", `<h4>회귀식 ${lec("12강 다중회귀")}</h4>
+  <p>이직(1/0) = 동료관계 최악 + 야근 + 월급 하위 25% + 사무실 최악 + 통제변수(${CTRL})</p>
+  <p>종속변수가 0/1이라 계수를 그대로 "이직률이 몇 %p 오르나"로 읽을 수 있어요. 예를 들어 야근 +${pp(S.eff.ot.b)}는 <b>다른 모든 조건이 똑같고 야근 여부만 다른 두 사람</b>을 비교하면 야근하는 쪽 이직률이 ${pp(S.eff.ot.b)} 높다는 뜻이에요.</p>
+  ${tbl(["변수", "계수 (펀치)", "표준오차", "p값"], ["rel", "ot", "low", "env"].map(k => [NM[k], sp(S.eff[k].b), (S.eff[k].se * 100).toFixed(1), fp(S.eff[k].p)]))}
+  <h4>펀치 승자: 두 계수의 차이 검정 ${lec("8강 가설검정")}</h4>
+  <div class="hy">H0: 정의 계수 = 조건의 계수 / H1: 다르다</div>
+  ${tbl(["라운드", "정 − 조건", "p값", "판정"], ["ot", "low", "env"].map(k => [NM[k], sp(S.diff[k].d), fp(S.diff[k].p), S.diff[k].p < .05 ? (S.diff[k].d > 0 ? "정팀 승" : "조건팀 승") : "무승부 (차이가 우연일 수 있음)"]))}
+  <p>숫자가 조금 더 크다고 이긴 게 아니라, 차이가 통계적으로 의미 있을 때만 승리로 쳤어요.</p>
+  <h4>정이 막아냈나: 조절효과 ${lec("13강 조절효과")}</h4>
+  ${tbl(["조건", "동료관계 최악 × 조건 계수", "p값", "판정"], ["ot", "low", "env"].map(k => [NM[k], sp(S.inter[k].b), fp(S.inter[k].p), S.inter[k].p < .05 ? (S.inter[k].b < 0 ? "막아냄" : "악화") : "못 막음"]))}
+  <h4>정리</h4><p>정(동료관계)은 최악일 때 이직을 늘리고, 그 크기는 월급·사무실과 비슷해요. 하지만 야근에는 확실히 지고, 어떤 조건의 타격도 줄여주지 못했어요.</p>`],
+  resign: () => ["사직서 감별기는 어떻게 계산했나", `<p>버튼 4개로 고른 조건과 <b>똑같은 조건의 실제 직원</b>을 ${S.n.toLocaleString()}명 중에서 찾아, 그중 그만둔 비율을 보여줘요. 예측이 아니라 실제 기록이에요.</p>
+  <ul><li>동료관계: 괜찮음 = 2~4점, 최악 = 1점</li><li>사무실: 괜찮음 = 2~4점, 최악 = 1점</li><li>야근: 야근여부 Yes / No</li><li>월급: 하위 25% = ${LOW.toLocaleString()} 이하</li></ul>
+  <p>같은 조건인 사람이 20명보다 적으면 숫자가 너무 흔들려서, 조건을 하나씩 빼고 다시 찾아요(사무실 → 동료관계 → 월급 순서). 몇 명 기준인지는 회색 글씨에 나와요.</p>
+  <p>퇴사율이 30% 이상이면 "사직 수리", 미만이면 "반려" 도장이 찍혀요. 30%는 전체 평균(${pct(rate(ROWS))})의 약 두 배라서 기준으로 잡았어요.</p>`],
+};
+function openHow(key) {
+  if (!S.eff) return;
+  const [t, b] = HOW[key]();
+  $("mtitle").textContent = "📋 " + t; $("mbody").innerHTML = b; $("mbody").scrollTop = 0;
+  $("howto").showModal();
+}
+document.querySelectorAll("[data-how]").forEach(b => b.addEventListener("click", () => openHow(b.dataset.how)));
+$("mclose").addEventListener("click", () => $("howto").close());
+$("howto").addEventListener("click", e => { if (e.target === $("howto")) $("howto").close(); });
 
 /* 게시판 */
 const H = {apikey: SB_KEY, "Content-Type": "application/json"};
@@ -544,10 +685,11 @@ loadQA();
     const res = await fetch(SHEET + "&_=" + Date.now(), {cache: "no-store"});
     if (!res.ok) throw new Error("HTTP " + res.status);
     const rows = Papa.parse(await res.text(), {header: true, skipEmptyLines: true, dynamicTyping: true}).data.filter(r => r["이직"] === 0 || r["이직"] === 1);
+    ROWS = rows;
     const pay = rows.map(r => r["월급여"]).sort((a, b) => a - b);
     LOW = pay[Math.floor(pay.length * .25)];
     analyze(rows);
-    drawCorners(rows); setupTug(); buildRooms(rows); playRooms(false); drawAlbum(rows); drawBldgs(rows); drawJudge(); drawResign(rows);
+    drawCorners(rows); setupTug(); buildRooms(); playRooms(false); drawAlbum(); drawBldgs(); drawJudge(); drawResign(rows);
     const seen = new Set();
     const obs = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting || seen.has(e.target.id)) return;
