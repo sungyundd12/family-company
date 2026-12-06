@@ -9,11 +9,6 @@
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
-/* VOICE: 회사 밈을 격투기 중계처럼 진지하게
-   IDEA: 情 vs 條件 타이틀 매치. 대진표 → 3라운드 → 판정 → 사직서
-   PICTURE: 링 위 두 코너, 단톡방 퇴장 메시지, 100명 단체사진, 엘리베이터 층별 안내
-   COLOUR: 링 캔버스 검정 + 정팀 분홍빨강 + 조건팀 파랑 + 카톡 노랑
-   TYPE: Black Han Sans(중계 자막), Gowun Batang(서류), Nanum Pen Script(손글씨) */
 :root{--bg:#f4eee4;--paper:#fffaf1;--ink:#1f1b17;--ink2:#6b6358;--jeong:#e2445c;--cond:#2f6fd6;--yel:#fee500;--kakao:#b2c7da;--line:#e1d5c1}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:60px}
@@ -30,6 +25,11 @@ h2{font-family:"Black Han Sans";font-weight:400;font-size:clamp(28px,4.4vw,46px)
 .rd{display:inline-block;font-family:"Black Han Sans";background:var(--ink);color:var(--yel);padding:4px 12px;font-size:18px;margin-bottom:10px}
 section{padding-top:76px;padding-bottom:20px}
 .j{color:var(--jeong)}.c{color:var(--cond)}
+.axis{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.axis span{border:1.5px solid var(--ink);padding:3px 10px;background:var(--paper)}
+.axis span.st{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btnline{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chip{font:inherit;font-weight:700;background:var(--yel);border:1.5px solid var(--ink);padding:10px 18px;cursor:pointer;min-height:44px;color:var(--ink)}
 
 /* 대진 포스터 */
 .ring{background:radial-gradient(ellipse at 50% 30%,#3a332c,#14110e 70%);color:#fff;padding:clamp(30px,6vw,70px) 20px clamp(26px,4vw,46px)}
@@ -52,66 +52,90 @@ section{padding-top:76px;padding-bottom:20px}
 .gong{display:block;margin:30px auto 0;font:inherit;font-family:"Black Han Sans";font-size:22px;background:var(--yel);color:var(--ink);border:0;padding:12px 28px;cursor:pointer;min-height:48px}
 
 /* 줄다리기 */
-.tug{display:grid;grid-template-columns:120px minmax(0,1fr) 120px;gap:12px;align-items:center;margin-top:24px;background:var(--paper);border:1.5px solid var(--ink);padding:26px 16px}
-.side{text-align:center}.side b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:26px}.side span{font-size:13px;color:var(--ink2)}
-.field{position:relative;height:60px;overflow:hidden}
+.tug{display:grid;grid-template-columns:130px minmax(0,1fr) 130px;gap:12px;align-items:center;margin-top:24px;background:var(--paper);border:1.5px solid var(--ink);padding:26px 16px}
+.side{text-align:center}.side b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:26px}
+.side span{display:block;font-size:13px;color:var(--ink2)}
+.side em{display:block;font-style:normal;font-family:"Black Han Sans";font-size:30px;line-height:1.1;margin-top:4px;color:var(--ink)}
+.field{position:relative;height:70px;overflow:hidden}
 .mid{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--ink2)}
-.rope{position:absolute;left:-10%;right:-10%;top:50%;height:8px;margin-top:-4px;background:repeating-linear-gradient(45deg,#b48a55 0 6px,#8a6538 6px 12px);border-radius:4px;transition:transform 2.2s cubic-bezier(.3,1.4,.4,1)}
-.flag{position:absolute;left:50%;top:-22px;width:4px;height:52px;margin-left:-2px;background:#d0342c}
+.rope{position:absolute;left:-10%;right:-10%;top:50%;height:8px;margin-top:-4px;background:repeating-linear-gradient(45deg,#b48a55 0 6px,#8a6538 6px 12px);border-radius:4px;transition:transform 2.4s cubic-bezier(.3,1.4,.4,1)}
+.rope.shake{animation:shake .12s linear 10}
+@keyframes shake{0%,100%{transform:translateX(-.6%)}50%{transform:translateX(.6%)}}
+.flag{position:absolute;left:50%;top:-24px;width:4px;height:56px;margin-left:-2px;background:#d0342c}
 .flag::after{content:"";position:absolute;left:4px;top:0;border-left:22px solid #d0342c;border-top:10px solid transparent;border-bottom:10px solid transparent}
-.tugnote{margin-top:10px;font-family:"Nanum Pen Script";font-size:28px;text-align:center}
+.tugbtn{display:block;margin:16px auto 0;font:inherit;font-family:"Black Han Sans";font-size:22px;background:var(--ink);color:var(--yel);border:0;padding:12px 30px;cursor:pointer;min-height:50px}
+.tugbtn:disabled{opacity:.35;cursor:default}
+.tugnote{margin-top:10px;font-family:"Nanum Pen Script";font-size:30px;text-align:center;min-height:42px}
 
 /* R1 단톡방 */
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
-.axis{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:14px}
-.axis span{border:1.5px solid var(--ink);padding:3px 10px;background:var(--paper)}
-.room{background:var(--kakao);border-radius:18px;overflow:hidden;border:1.5px solid #8fa6bc;display:flex;flex-direction:column;height:380px}
+.room{background:var(--kakao);border-radius:18px;overflow:hidden;border:1.5px solid #8fa6bc;display:flex;flex-direction:column;height:430px}
+.room.warm{background:#c9dbe9}
 .room .hd{background:rgba(255,255,255,.6);padding:10px 14px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}
 .room .hd em{font-style:normal;color:var(--ink2);font-weight:500}
-.room .body{flex:1;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
-.msg{display:flex;gap:7px;align-items:flex-start}
+.room .body{flex:1;padding:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.msg{display:flex;gap:7px;align-items:flex-start;flex:none}
 .msg .av{width:30px;height:30px;border-radius:11px;background:#fff;display:grid;place-items:center;font-size:16px;flex:none}
 .msg .who{font-size:11.5px;color:#3b4a58}
 .msg .bub{background:#fff;border-radius:4px 14px 14px 14px;padding:7px 10px;font-size:14px;max-width:240px}
-.sys{align-self:center;background:rgba(0,0,0,.2);color:#fff;font-size:12px;padding:2px 10px;border-radius:99px;opacity:0;transform:translateY(6px);transition:.35s}
+.msg .read{font-size:11px;color:#d9b100;align-self:flex-end;margin-left:2px}
+.stk{width:66px;height:66px;display:block;animation:bob 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+.sys{align-self:center;background:rgba(0,0,0,.2);color:#fff;font-size:12px;padding:2px 10px;border-radius:99px;opacity:0;transform:translateY(6px);transition:.35s;flex:none}
 .sys.show{opacity:1;transform:none}
 .room .ft{background:#fff;padding:9px 14px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .room .ft b{font-family:"Black Han Sans";font-weight:400;font-size:26px;color:var(--ink);white-space:nowrap}
 .room.worst{border:3px solid var(--cond)}
-.btnline{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.chip{font:inherit;font-weight:700;background:var(--yel);border:1.5px solid var(--ink);padding:10px 18px;cursor:pointer;min-height:44px;color:var(--ink)}
 
 /* R2 단체사진 */
-.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
-.photo{background:var(--paper);border:1.5px solid var(--ink);padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:center}
-.photo .grid{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;color:var(--ink)}
-.photo svg{width:100%;height:auto;display:block;transition:opacity .5s,transform .8s}
-.photo svg.out{opacity:.2;transform:translateY(-3px)}
-.photo svg.out path{fill:var(--cond)}
-.photo .lb{font-family:"Gowun Batang";font-weight:700;font-size:15px;grid-column:1/-1}
-.photo .n{font-family:"Black Han Sans";font-size:clamp(34px,4vw,48px);line-height:1;text-align:right}
-.photo .n small{display:block;font-size:13px;font-family:"Pretendard";color:var(--ink2);font-weight:600;margin-top:4px}
+.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 26px;margin-top:22px}
+.pair{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;font-family:"Black Han Sans";font-size:24px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-top:6px}
+.pair span{font-family:"Pretendard";font-size:14px;color:var(--ink2);font-weight:600}
+.pair b{margin-left:auto;font-weight:400}
+.pol{background:#fff;padding:12px 12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.16);transform:rotate(-1.2deg);position:relative}
+.pol:nth-of-type(even){transform:rotate(1.1deg)}
+.pol::before{content:"";position:absolute;left:50%;top:-12px;width:90px;height:24px;margin-left:-45px;background:rgba(254,229,0,.6);transform:rotate(-3deg)}
+.shot{position:relative;background:linear-gradient(#6f8797,#9fb3bf 55%,#b8a58a 55%,#a08e74);padding:18px 10px 12px;overflow:hidden}
+.shot .rows{display:flex;flex-direction:column;gap:1px}
+.shot .row{display:grid;grid-template-columns:repeat(20,1fr);gap:1px;margin:0 auto}
+.shot svg{width:100%;height:auto;display:block;color:#2b2621;transition:opacity .4s}
+.shot svg path,.shot svg circle{transition:fill .4s,stroke .4s}
+.shot svg.gone path,.shot svg.gone circle{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:2 1.6}
+.shot .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.shot .flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.shot .date{position:absolute;right:10px;bottom:6px;font:700 14px/1 "Courier New",monospace;color:#ff8a1f;text-shadow:0 0 4px rgba(255,120,0,.7);letter-spacing:.04em}
+.cap{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px}
+.cap .lb{font-family:"Nanum Pen Script";font-size:26px;line-height:1.05}
+.cap .n{font-family:"Black Han Sans";font-size:clamp(30px,3.6vw,42px);line-height:1;text-align:right;white-space:nowrap}
+.cap .n small{display:block;font-size:12.5px;font-family:"Pretendard";color:var(--ink2);font-weight:600;margin-top:4px}
 
-/* R3 엘리베이터 */
-.bldg{max-width:820px;margin:18px auto 0;background:#2b2621;padding:16px;border-radius:8px 8px 0 0}
-.floor{display:grid;grid-template-columns:70px minmax(0,1fr) 90px;gap:12px;align-items:center;background:#f3ebdd;border-bottom:6px solid #2b2621;padding:12px 14px}
-.floor .fl{font-family:"Black Han Sans";font-size:30px;text-align:center;background:var(--ink);color:var(--yel);border-radius:4px;line-height:1.3}
-.floor .ppl{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;color:var(--ink)}
+/* R3 두 동 */
+.bldgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px;align-items:end}
+.roof{text-align:center;font-family:"Black Han Sans";font-size:26px;color:#fff;background:#2b2621;padding:10px 0 0;border-radius:10px 10px 0 0}
+.roof small{display:block;font-family:"Pretendard";font-size:12px;color:#cfc6b8}
+.bldg{background:#2b2621;padding:12px}
+.bldg.ot .floor{background:#e7e2ea}
+.floor{display:grid;grid-template-columns:48px minmax(0,1fr) 64px;gap:10px;align-items:center;background:#f3ebdd;border-bottom:6px solid #2b2621;padding:10px 10px}
+.floor .fl{font-family:"Black Han Sans";font-size:22px;text-align:center;background:var(--ink);color:var(--yel);border-radius:4px;line-height:1.35}
+.floor .ppl{display:grid;grid-template-columns:repeat(20,1fr);gap:1px;color:var(--ink)}
 .floor .ppl svg{width:100%;height:auto;display:block}
-.floor .ppl svg.out path{fill:var(--jeong)}
-.floor .ppl svg.out{opacity:.25}
-.floor .pc{font-family:"Black Han Sans";font-size:28px;text-align:right}
-.floor .nm{grid-column:2/4;font-size:13px;color:var(--ink2);margin-top:-6px}
-.ground{max-width:820px;margin:0 auto;height:14px;background:#2b2621;border-radius:0 0 8px 8px}
+.floor .ppl svg.out path,.floor .ppl svg.out circle{fill:var(--jeong)}
+.floor .ppl svg.out{opacity:.35}
+.floor .pc{font-family:"Black Han Sans";font-size:24px;text-align:right}
+.floor .nm{grid-column:2/4;font-size:12.5px;color:var(--ink2);margin-top:-6px}
+.ground{height:14px;background:#2b2621;border-radius:0 0 8px 8px}
 
 /* 판정 */
 .score{background:var(--paper);border:2px solid var(--ink);margin-top:18px;position:relative;overflow:hidden}
+.score .cp{padding:12px 14px 0;font-size:13px;color:var(--ink2)}
 .score table{width:100%;border-collapse:collapse;font-size:15px}
 .score th,.score td{padding:14px 12px;border-bottom:1px solid var(--line);text-align:center}
 .score th{font-size:13px;color:var(--ink2);font-weight:600}
 .score td:first-child{text-align:left;font-weight:700}
 .score .w{font-family:"Black Han Sans";font-size:22px}
 .score .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.score .num small{display:block;font-size:11.5px;color:var(--ink2)}
 .ko{display:block;width:max-content;margin:22px auto 26px;border:6px solid var(--cond);color:var(--cond);font-family:"Black Han Sans";font-size:clamp(26px,4vw,40px);padding:6px 18px;transform:rotate(-10deg);background:rgba(255,255,255,.75);border-radius:8px}
 
 /* 사직서 */
@@ -152,8 +176,8 @@ section{padding-top:76px;padding-bottom:20px}
 footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px}
 #loading{position:fixed;inset:0;background:#14110e;color:#e9dcc6;z-index:50;display:grid;place-items:center;text-align:center;padding:20px;font-family:"Gowun Batang";font-size:18px}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-@media (max-width:860px){.score table{font-size:12.5px}.score th,.score td{padding:10px 4px}.score .w{font-size:16px}.score .num{white-space:normal}.tug{grid-template-columns:64px minmax(0,1fr) 64px;padding:20px 8px}.side b{font-size:20px}.corners,.rooms,.photos,.resign{grid-template-columns:1fr}.room{height:340px}.photo{grid-template-columns:1fr}.photo .n{text-align:left}.floor{grid-template-columns:52px minmax(0,1fr) 70px}.floor .fl{font-size:22px}.floor .pc{font-size:22px}.qa-form{grid-template-columns:1fr 1fr}.qa-form textarea,.qa-form .btn{grid-column:1/-1}.qa-form textarea{height:88px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:860px){.score table{font-size:12.5px}.score th,.score td{padding:10px 4px}.score .w{font-size:16px}.score .num{white-space:normal}.tug{grid-template-columns:76px minmax(0,1fr) 76px;padding:20px 8px}.side b{font-size:20px}.side em{font-size:22px}.corners,.rooms,.album,.bldgs,.resign{grid-template-columns:1fr}.room{height:400px}.qa-form{grid-template-columns:1fr 1fr}.qa-form textarea,.qa-form .btn{grid-column:1/-1}.qa-form textarea{height:88px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -169,7 +193,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
   <div class="ttl">"그래도 우린 가족 같잖아" 타이틀 매치</div>
   <h1><span class="j">情</span><span class="vs">VS</span><span class="c">條件</span></h1>
   <div class="q">사람을 회사에 붙잡는 건 누구인가</div>
-  <div class="q" style="font-size:15px;color:#a99c88;margin-top:6px">회식으로 팀을 붙잡으려는 팀장님들께 드리는 경기 리포트</div>
+  <div class="q" style="font-size:15px;color:#a99c88;margin-top:6px">정으로 팀을 붙잡으려는 팀장님들께 드리는 경기 리포트</div>
   <div class="corners">
     <div class="corner jc"><h3 class="j">정(情)팀</h3><div id="fj"></div></div>
     <div class="corner cc"><h3 class="c">조건팀</h3><div id="fc"></div></div>
@@ -182,37 +206,40 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
   <div class="rd">몸풀기 · 줄다리기</div>
   <h2>누가 더 세게 당기나</h2>
   <div class="tug">
-    <div class="side j"><b>정팀</b><span id="tj"></span></div>
+    <div class="side j"><b>정팀</b><span>동료관계 · 업무환경</span><em id="tj">?</em></div>
     <div class="field"><div class="mid"></div><div class="rope" id="rope"><div class="flag"></div></div></div>
-    <div class="side c"><b>조건팀</b><span id="tc"></span></div>
+    <div class="side c"><b>조건팀</b><span>야근 · 월급</span><em id="tc">?</em></div>
   </div>
+  <button class="tugbtn" id="tugbtn">▶ 줄 당기기</button>
   <div class="tugnote" id="tugnote"></div>
 </section>
 
 <section id="r1" class="wrap">
   <div class="rd">ROUND 1 · 정 vs 야근</div>
   <h2>팀 단톡방 20명, 그 후</h2>
-  <div class="axis"><span>가로: 동료관계</span><span>세로: 야근</span></div>
+  <div class="axis"><span>가로: 동료관계</span><span>세로: 야근</span><span class="st" id="mod1"></span></div>
   <div class="rooms" id="rooms"></div>
   <div class="btnline"><button class="chip" id="replay">▶ 다시 보기</button></div>
 </section>
 
 <section id="r2" class="wrap">
   <div class="rd">ROUND 2 · 정 vs 월급</div>
-  <h2>100명 단체사진, 몇 명이 빠졌나</h2>
-  <div class="photos" id="photos"></div>
+  <h2>신입 동기 단체사진, 몇 명이 빠졌나</h2>
+  <div class="axis"><span class="st">같은 직급(G1)끼리만 비교</span><span id="g1n"></span></div>
+  <div class="album" id="album"></div>
 </section>
 
 <section id="r3" class="wrap">
   <div class="rd">ROUND 3 · 정팀 에이스 등판</div>
   <h2>사람 말고 사무실이 좋으면?</h2>
-  <div class="bldg" id="bldg"></div><div class="ground"></div>
+  <div class="axis"><span>층: 업무환경 만족도</span><span class="st" id="mod3"></span></div>
+  <div class="bldgs" id="bldgs"></div>
 </section>
 
 <section id="judge" class="wrap">
   <div class="rd">판정</div>
   <h2>심판 채점표</h2>
-  <div class="score"><table id="card"></table><div class="ko" id="ko">조건 판정승</div></div>
+  <div class="score"><div class="cp" id="cp"></div><table id="card"></table><div class="ko" id="ko">판정 중</div></div>
 </section>
 
 <section id="resign" class="wrap">
@@ -225,7 +252,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
       <table>
         <tr><td>성명</td><td>우리 팀 팀원</td></tr>
         <tr><td>사직 사유</td><td class="reason" id="d-reason"></td></tr>
-        <tr><td>퇴사 확률</td><td><div class="prob" id="d-prob">-</div><div style="font-size:13px;color:var(--ink2);margin-top:6px" id="d-basis"></div></td></tr>
+        <tr><td>같은 조건<br>퇴사율</td><td><div class="prob" id="d-prob">-</div><div style="font-size:13px;color:var(--ink2);margin-top:6px" id="d-basis"></div></td></tr>
       </table>
       <div class="foot" id="d-date"></div>
       <div class="seal" id="seal">수리</div>
@@ -233,7 +260,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:40px 20px 60px
   </div>
 </section>
 
-<div class="ending"><p>사람을 붙잡는 건 회식이 아니라<br><em>퇴근 시간과 월급</em></p></div>
+<div class="ending"><p>정은 최악만 막아줄 뿐,<br><em>붙잡는 건 퇴근 시간</em></p></div>
 
 <section id="qa" class="wrap">
   <div class="rd">관중석 Q&amp;A</div>
@@ -258,30 +285,85 @@ const SB_KEY = "sb_publishable_xevlAhT5yYq19YDG9L967g_s0Ph87Ao";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rate = a => a.length ? a.filter(r => r["이직"] === 1).length / a.length : 0;
+const quit = a => a.filter(r => r["이직"] === 1).length;
 const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
 const pp = x => (x * 100).toFixed(1) + "%p";
-const BODY = "M10 1.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM3 14.5c0-1.4 1.1-2.5 2.5-2.5h9c1.4 0 2.5 1.1 2.5 2.5V22h-2.6v6.5H5.6V22H3z";
-const people = (n, out) => { let s = ""; for (let i = 0; i < n; i++) s += `<svg viewBox="0 0 20 30" aria-hidden="true" data-o="${i >= n - out ? 1 : 0}"><path fill="currentColor" d="${BODY}"/></svg>`; return s; };
-let LOW = 0, HIGH = 0;
+const fp = p => p < .001 ? "p < .001" : "p = " + p.toFixed(p < .01 ? 3 : 2).replace(/^0/, "");
+const PERSON = `<circle fill="currentColor" cx="10" cy="6" r="4.5"/><path fill="currentColor" d="M3 14.5c0-1.4 1.1-2.5 2.5-2.5h9c1.4 0 2.5 1.1 2.5 2.5V22h-2.6v6.5H5.6V22H3z"/>`;
+const person = cls => `<svg viewBox="0 0 20 30" aria-hidden="true" class="${cls}">${PERSON}</svg>`;
+let LOW = 0;
 const F = {
-  rel: r => r["동료관계만족도"] >= 3,
-  env: r => r["업무환경만족도"] >= 3,
+  rel: r => r["동료관계만족도"] >= 2,
+  env: r => r["업무환경만족도"] >= 2,
   ot: r => r["야근여부"] === "Yes",
   low: r => r["월급여"] <= LOW,
 };
 
-/* 대진표: 각 선수의 펀치력 = 최악 vs 최선 이직률 차이 */
+/* 스티커: 직접 그린 말랑이 */
+function sticker(kind) {
+  const face = `<circle cx="17" cy="20" r="6.5" fill="#fff" stroke="#3a3a3a" stroke-width="2"/><circle cx="47" cy="20" r="6.5" fill="#fff" stroke="#3a3a3a" stroke-width="2"/>
+    <ellipse cx="32" cy="38" rx="23" ry="19" fill="#fff" stroke="#3a3a3a" stroke-width="2"/>
+    <ellipse cx="20" cy="43" rx="4.5" ry="2.6" fill="#ffb3c1"/><ellipse cx="44" cy="43" rx="4.5" ry="2.6" fill="#ffb3c1"/>`;
+  const eyes = kind === "cry"
+    ? `<path d="M22 36q3-3 6 0M36 36q3-3 6 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 39q-2 5 0 8M40 39q2 5 0 8" stroke="#6bb8ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="25" cy="36" r="2.4" fill="#222"/><circle cx="39" cy="36" r="2.4" fill="#222"/>`;
+  const mouth = kind === "cry" ? `<path d="M29 45q3-2 6 0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : `<path d="M28 43q2 2.4 4 0q2 2.4 4 0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  const extra = {
+    heart: `<path d="M52 6c2-3 7-2 7 2c0 4-7 8-7 8s-7-4-7-8c0-4 5-5 7-2z" fill="#ff5d82"/>`,
+    star: `<path d="M53 4l2 5 5 .5-4 3.5 1.3 5-4.3-2.7-4.3 2.7 1.3-5-4-3.5 5-.5z" fill="#ffd23f" stroke="#e0a800"/>`,
+    cry: `<text x="44" y="12" font-size="10" font-weight="700" fill="#4a7fd6">넵..</text>`,
+    ok: `<text x="44" y="12" font-size="11" font-weight="700" fill="#ff5d82">최고</text>`,
+  }[kind] || "";
+  return `<svg class="stk" viewBox="0 0 64 64" aria-hidden="true">${face}${eyes}${mouth}${extra}</svg>`;
+}
+
+/* 회귀분석 (선형확률모형, 통제변수 포함) */
+function ols(X, y) {
+  const n = X.length, k = X[0].length;
+  const A = Array.from({length: k}, () => new Array(2 * k).fill(0));
+  const b = new Array(k).fill(0);
+  for (let i = 0; i < n; i++) { const x = X[i]; for (let a = 0; a < k; a++) { b[a] += x[a] * y[i]; for (let c = 0; c < k; c++) A[a][c] += x[a] * x[c]; } }
+  for (let a = 0; a < k; a++) A[a][k + a] = 1;
+  for (let c = 0; c < k; c++) {
+    let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    const d = A[c][c]; for (let j = 0; j < 2 * k; j++) A[c][j] /= d;
+    for (let r = 0; r < k; r++) if (r !== c) { const f = A[r][c]; if (f) for (let j = 0; j < 2 * k; j++) A[r][j] -= f * A[c][j]; }
+  }
+  const inv = A.map(r => r.slice(k));
+  const beta = inv.map(r => r.reduce((s, v, j) => s + v * b[j], 0));
+  const my = y.reduce((s, v) => s + v, 0) / n;
+  let sse = 0, sst = 0;
+  for (let i = 0; i < n; i++) { const yh = X[i].reduce((s, v, j) => s + v * beta[j], 0); sse += (y[i] - yh) ** 2; sst += (y[i] - my) ** 2; }
+  const s2 = sse / (n - k);
+  const se = inv.map((r, j) => Math.sqrt(s2 * r[j]));
+  return {beta, se, r2: 1 - sse / sst};
+}
+const phi = z => { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2); const p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+const pv = (b, se) => 2 * (1 - phi(Math.abs(b / se)));
+let STAT = {};
+function analyze(rows) {
+  const lv = col => [...new Set(rows.map(r => r[col]))].sort().slice(1);
+  const L = {g: lv("직급"), j: lv("직무"), m: lv("결혼여부")};
+  const ctrl = r => [...L.g.map(v => +(r["직급"] === v)), ...L.j.map(v => +(r["직무"] === v)), ...L.m.map(v => +(r["결혼여부"] === v)), r["나이"], r["근속년수(회사)"], r["주식옵션수준"]];
+  const y = rows.map(r => r["이직"]);
+  const v = r => ({ot: +F.ot(r), low: +F.low(r), rel: +!F.rel(r), env: +!F.env(r)});
+  const fit = f => ols(rows.map(r => [1, ...f(v(r)), ...ctrl(r)]), y);
+  const main = fit(x => [x.ot, x.low, x.rel, x.env]);
+  const eff = {}; ["ot", "low", "rel", "env"].forEach((k, i) => eff[k] = {b: main.beta[i + 1], p: pv(main.beta[i + 1], main.se[i + 1])});
+  const base = fit(() => []).r2;
+  const dC = fit(x => [x.ot, x.low]).r2 - base, dJ = fit(x => [x.rel, x.env]).r2 - base;
+  const inter = (a, c) => { const m = fit(x => [x.ot, x.low, x.rel, x.env, x[a] * x[c]]); return pv(m.beta[5], m.se[5]); };
+  STAT = {eff, dC, dJ, base, m1: inter("ot", "rel"), m3: inter("ot", "env")};
+}
+
+/* 대진표 */
 function drawCorners(rows) {
-  const by = (col, v) => rows.filter(r => r[col] === v);
+  const two = (nm, sub, f) => ({nm, sub, a: rate(rows.filter(r => !f(r))), b: rate(rows.filter(f))});
   const fighters = {
-    fj: [
-      {nm:"동료관계 만족도", sub:"최저(1점) vs 최고(4점)", a:rate(by("동료관계만족도", 1)), b:rate(by("동료관계만족도", 4))},
-      {nm:"업무환경 만족도", sub:"최저(1점) vs 최고(4점)", a:rate(by("업무환경만족도", 1)), b:rate(by("업무환경만족도", 4))},
-    ],
-    fc: [
-      {nm:"야근", sub:"야근함 vs 안 함", a:rate(rows.filter(F.ot)), b:rate(rows.filter(r => !F.ot(r)))},
-      {nm:"월급", sub:"하위 25% vs 상위 25%", a:rate(rows.filter(F.low)), b:rate(rows.filter(r => r["월급여"] > HIGH))},
-    ],
+    fj: [two("동료관계", "최악(1점) vs 나머지", F.rel), two("업무환경", "최악(1점) vs 나머지", F.env)],
+    fc: [two("야근", "야근함 vs 안 함", r => !F.ot(r)), two("월급", "하위 25% vs 나머지", r => !F.low(r))],
   };
   const mx = Math.max(...Object.values(fighters).flat().map(f => f.a - f.b));
   for (const [id, list] of Object.entries(fighters)) {
@@ -291,114 +373,135 @@ function drawCorners(rows) {
   setTimeout(() => document.querySelectorAll(".pow i").forEach(i => i.style.width = i.dataset.w + "%"), 300);
 }
 
+/* 줄다리기: 설명력(ΔR²) */
+function setupTug() {
+  const j = STAT.dJ, c = STAT.dC;
+  $("tugbtn").addEventListener("click", () => {
+    $("tugbtn").disabled = true; $("tugnote").textContent = "영차… 영차…";
+    const rope = $("rope"); rope.classList.add("shake");
+    setTimeout(() => {
+      rope.classList.remove("shake");
+      rope.style.transform = `translateX(${((c - j) / (c + j) * 40).toFixed(1)}%)`;
+      $("tj").innerHTML = (j * 100).toFixed(1) + `%<small style="display:block;font:600 12px Pretendard;color:var(--ink2)">설명력 ΔR²</small>`; $("tc").innerHTML = (c * 100).toFixed(1) + `%<small style="display:block;font:600 12px Pretendard;color:var(--ink2)">설명력 ΔR²</small>`;
+      $("tugnote").textContent = c > j ? `조건팀이 ${(c / j).toFixed(1)}배 세게 당겼다` : `정팀이 ${(j / c).toFixed(1)}배 세게 당겼다`;
+      $("tugbtn").textContent = "↺ 다시"; $("tugbtn").disabled = false;
+    }, 1300);
+  });
+}
+
 /* R1 단톡방 */
 const NAMES = ["김사원","이주임","박대리","최사원","정주임","강대리","조사원","윤주임","장대리","임사원","한주임","오대리","서사원","신주임","권대리","황사원","안주임","송대리","류사원","홍주임"];
 let ROOMS = [], timers = [];
+const say = (av, who, inner) => `<div class="msg"><div class="av">${av}</div><div><div class="who">${who}</div>${inner}</div></div>`;
 function buildRooms(rows) {
   const g = (rel, ot) => rows.filter(r => F.rel(r) === rel && F.ot(r) === ot);
   ROOMS = [
-    {nm:"사이 좋음 · 칼퇴", boss:"오늘도 수고했어요! 다들 퇴근~", g:g(true, false)},
-    {nm:"사이 나쁨 · 칼퇴", boss:"…6시입니다. 퇴근하세요.", g:g(false, false)},
-    {nm:"사이 좋음 · 야근", boss:"우리 사이 좋잖아~ 오늘도 같이 남자 ㅎㅎ", g:g(true, true)},
-    {nm:"사이 나쁨 · 야근", boss:"오늘 다들 남으세요.", g:g(false, true)},
+    {nm:"사이 좋음 · 칼퇴", warm:true, g:g(true, false), chat:[say("🧑‍💼","팀장님",`<div class="bub">오늘도 수고했어요! 다들 퇴근~</div>`), say("🐹","박대리 외 1명",`<div style="display:flex;gap:4px">${sticker("heart")}${sticker("ok")}</div>`)]},
+    {nm:"사이 최악 · 칼퇴", g:g(false, false), chat:[say("🧑‍💼","팀장님",`<div class="bub">…6시입니다. 퇴근하세요.</div>`), `<div class="msg"><span class="read" style="margin-left:40px">읽음 19</span></div>`]},
+    {nm:"사이 좋음 · 야근", warm:true, g:g(true, true), chat:[say("🧑‍💼","팀장님",`<div class="bub">우리 사이 좋잖아~ 오늘도 같이 남자 ㅎㅎ</div>`), say("🐹","박대리 외 1명",`<div style="display:flex;gap:4px">${sticker("cry")}${sticker("star")}</div>`)]},
+    {nm:"사이 최악 · 야근", g:g(false, true), chat:[say("🧑‍💼","팀장님",`<div class="bub">오늘 다들 남으세요.</div>`)]},
   ];
 }
 function playRooms(anim) {
   timers.forEach(clearTimeout); timers = [];
   const worst = Math.max(...ROOMS.map(r => rate(r.g)));
-  $("rooms").innerHTML = ROOMS.map((r, k) => `<div class="room ${rate(r.g) === worst ? "worst" : ""}">
+  $("rooms").innerHTML = ROOMS.map((r, k) => `<div class="room ${r.warm ? "warm" : ""} ${rate(r.g) === worst ? "worst" : ""}">
     <div class="hd">${r.nm} <em id="cn${k}">20</em></div>
-    <div class="body" id="rb${k}"><div class="msg"><div class="av">🧑‍💼</div><div><div class="who">팀장님</div><div class="bub">${r.boss}</div></div></div></div>
-    <div class="ft"><span>남은 팀원<br><small>실제 ${r.g.length}명 → 20명 환산 · 이직률 ${pct(rate(r.g))}</small></span><b id="lf${k}">20명</b></div></div>`).join("");
+    <div class="body" id="rb${k}">${r.chat.join("")}</div>
+    <div class="ft"><span>남은 팀원<br><small>실제 ${r.g.length}명 중 ${quit(r.g)}명 퇴사 · ${pct(rate(r.g))}</small></span><b id="lf${k}">20명</b></div></div>`).join("");
   ROOMS.forEach((r, k) => {
     const out = Math.round(rate(r.g) * 20), body = $("rb" + k);
     for (let i = 0; i < out; i++) {
       const el = document.createElement("div"); el.className = "sys"; el.textContent = `${NAMES[(i * 7 + k * 3) % 20]}님이 나갔습니다.`;
       body.appendChild(el);
       const show = () => { el.classList.add("show"); $("cn" + k).textContent = 19 - i; $("lf" + k).textContent = (19 - i) + "명"; };
-      anim ? timers.push(setTimeout(show, 800 + i * 600)) : show();
+      anim ? timers.push(setTimeout(show, 900 + i * 650)) : show();
     }
   });
 }
 
-/* R2 단체사진 */
-function drawPhotos(rows) {
-  const cells = [
-    {lb:"사이 좋음 · 월급 보통 이상", f:r => F.rel(r) && !F.low(r)},
-    {lb:"사이 나쁨 · 월급 보통 이상", f:r => !F.rel(r) && !F.low(r)},
-    {lb:"사이 좋음 · 월급 하위 25%", f:r => F.rel(r) && F.low(r)},
-    {lb:"사이 나쁨 · 월급 하위 25%", f:r => !F.rel(r) && F.low(r)},
+/* R2 단체사진: G1 동기 100명 */
+function drawAlbum(rows) {
+  const g1 = rows.filter(r => r["직급"] === "G1");
+  const pays = g1.map(r => r["월급여"]).sort((a, b) => a - b), med = pays[Math.floor(pays.length / 2)];
+  $("g1n").textContent = `G1 ${g1.length}명 · 월급 중간값 ${med.toLocaleString()}`;
+  const d = new Date(), stamp = `'${String(d.getFullYear()).slice(2)} ${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getDate()).padStart(2, "0")}`;
+  const pairs = [
+    {t:"정 대결", s:"동료관계", a:{lb:"사이 괜찮은 동기들", g:g1.filter(F.rel)}, b:{lb:"사이 최악인 동기들", g:g1.filter(r => !F.rel(r))}},
+    {t:"월급 대결", s:"같은 G1 안에서 월급", a:{lb:"월급 위쪽 절반", g:g1.filter(r => r["월급여"] > med)}, b:{lb:"월급 아래쪽 절반", g:g1.filter(r => r["월급여"] <= med)}},
   ];
-  $("photos").innerHTML = cells.map(c => {
-    const g = rows.filter(c.f), out = Math.round(rate(g) * 100);
-    return `<div class="photo"><div class="lb">${c.lb}</div><div class="grid">${people(100, out)}</div>
-      <div class="n">${out}명<small>100명 중 퇴사 · 실제 ${g.length}명</small></div></div>`;
+  $("album").innerHTML = pairs.map(p => `<div class="pair">${p.t}<span>${p.s}</span><b>${pp(rate(p.b.g) - rate(p.a.g))}</b></div>` + [p.a, p.b].map(c => {
+    const out = Math.round(rate(c.g) * 100), order = [...Array(100).keys()].sort((x, y) => ((x * 37) % 101) - ((y * 37) % 101)).slice(0, out), gone = new Set(order);
+    let rowsH = ""; for (let r = 0; r < 5; r++) { let s = ""; for (let i = 0; i < 20; i++) s += person(gone.has(r * 20 + i) ? "g" : ""); rowsH += `<div class="row" style="width:${80 + r * 5}%">${s}</div>`; }
+    return `<div class="pol"><div class="shot"><div class="rows">${rowsH}</div><div class="flash"></div><div class="date">${stamp}</div></div>
+      <div class="cap"><div class="lb">${c.lb}</div><div class="n">${out}명 빠짐<small>100명 환산 · 실제 ${c.g.length}명 중 ${quit(c.g)}명</small></div></div></div>`;
+  }).join("")).join("");
+}
+function animAlbum() {
+  document.querySelectorAll(".shot").forEach((s, k) => {
+    setTimeout(() => {
+      s.querySelector(".flash").classList.add("go");
+      s.querySelectorAll("svg.g").forEach((p, i) => setTimeout(() => p.classList.add("gone"), 500 + i * 22));
+    }, k * 450);
+  });
+}
+
+/* R3 칼퇴동 vs 야근동 */
+function drawBldgs(rows) {
+  const nm = {4:"쾌적", 3:"괜찮음", 2:"그저 그럼", 1:"최악"};
+  $("bldgs").innerHTML = [false, true].map(ot => {
+    const part = rows.filter(r => F.ot(r) === ot);
+    return `<div><div class="roof">${ot ? "야근동" : "칼퇴동"}<small>${part.length}명 · 이직률 ${pct(rate(part))}</small></div><div class="bldg ${ot ? "ot" : ""}">` + [4, 3, 2, 1].map(v => {
+      const g = part.filter(r => r["업무환경만족도"] === v), out = Math.round(rate(g) * 20);
+      let s = ""; for (let i = 0; i < 20; i++) s += person(i >= 20 - out ? "out" : "");
+      return `<div class="floor"><div class="fl">${v}F</div><div class="ppl">${s}</div><div class="pc">${pct(rate(g), 0)}</div><div class="nm">사무실 ${nm[v]} · ${g.length}명 중 ${quit(g)}명</div></div>`;
+    }).join("") + `</div><div class="ground"></div></div>`;
   }).join("");
 }
-function animPhotos() { document.querySelectorAll('#photos svg[data-o="1"]').forEach((s, i) => setTimeout(() => s.classList.add("out"), (i % 60) * 25)); }
 
-/* R3 엘리베이터 */
-function drawBldg(rows) {
-  const nm = {4:"쾌적한 사무실", 3:"괜찮은 사무실", 2:"그저 그런 사무실", 1:"최악의 사무실"};
-  $("bldg").innerHTML = [4, 3, 2, 1].map(v => {
-    const g = rows.filter(r => r["업무환경만족도"] === v), out = Math.round(rate(g) * 20);
-    return `<div class="floor"><div class="fl">${v}F</div><div class="ppl">${people(20, out).replace(/data-o="1"/g, 'class="out"')}</div><div class="pc">${pct(rate(g), 0)}</div><div class="nm">${nm[v]} · ${g.length}명</div></div>`;
-  }).join("");
-}
-
-/* 판정: 같은 조건 안에서 비교한 차이 */
-function drawJudge(rows) {
-  const r = f => rate(rows.filter(f));
-  const otGap = (r(x => F.ot(x) && F.rel(x)) - r(x => !F.ot(x) && F.rel(x)) + r(x => F.ot(x) && !F.rel(x)) - r(x => !F.ot(x) && !F.rel(x))) / 2;
-  const relGap1 = (r(x => !F.rel(x) && F.ot(x)) - r(x => F.rel(x) && F.ot(x)) + r(x => !F.rel(x) && !F.ot(x)) - r(x => F.rel(x) && !F.ot(x))) / 2;
-  const payGap = (r(x => F.low(x) && F.rel(x)) - r(x => !F.low(x) && F.rel(x)) + r(x => F.low(x) && !F.rel(x)) - r(x => !F.low(x) && !F.rel(x))) / 2;
-  const relGap2 = (r(x => !F.rel(x) && F.low(x)) - r(x => F.rel(x) && F.low(x)) + r(x => !F.rel(x) && !F.low(x)) - r(x => F.rel(x) && !F.low(x))) / 2;
-  const envGap = (r(x => !F.env(x) && F.ot(x)) - r(x => F.env(x) && F.ot(x)) + r(x => !F.env(x) && !F.ot(x)) - r(x => F.env(x) && !F.ot(x))) / 2;
-  const otGap2 = (r(x => F.ot(x) && F.env(x)) - r(x => !F.ot(x) && F.env(x)) + r(x => F.ot(x) && !F.env(x)) - r(x => !F.ot(x) && !F.env(x))) / 2;
-  drawTug((relGap1 + relGap2) / 2 + envGap, (otGap + otGap2) / 2 + payGap);
+/* 판정 */
+function drawJudge() {
+  const e = STAT.eff;
+  $("cp").textContent = "직급 · 나이 · 근속 · 직무 · 결혼 · 스톡옵션을 같게 맞추고 잰 펀치 (이직률이 몇 %p 오르나)";
   const rounds = [
-    {n:"1R 정 vs 야근", j:relGap1, c:otGap, jl:"동료관계 나쁨", cl:"야근"},
-    {n:"2R 정 vs 월급", j:relGap2, c:payGap, jl:"동료관계 나쁨", cl:"월급 하위 25%"},
-    {n:"3R 업무환경 vs 야근", j:envGap, c:otGap2, jl:"업무환경 나쁨", cl:"야근"},
+    {n:"1R 정 vs 야근", j:e.rel, c:e.ot, jl:"동료관계 최악", cl:"야근"},
+    {n:"2R 정 vs 월급", j:e.rel, c:e.low, jl:"동료관계 최악", cl:"월급 하위 25%"},
+    {n:"3R 업무환경 vs 야근", j:e.env, c:e.ot, jl:"업무환경 최악", cl:"야근"},
   ];
   let cw = 0, jw = 0;
   $("card").innerHTML = `<tr><th>라운드</th><th class="j">정팀 펀치</th><th class="c">상대 펀치</th><th>승자</th></tr>` + rounds.map(x => {
-    const jWin = x.j > x.c;
-    if (jWin) jw++; else cw++;
+    const jWin = x.j.b > x.c.b; if (jWin) jw++; else cw++;
     const w = jWin ? `<span class="w j">정팀</span>` : `<span class="w c">조건팀</span>`;
-    return `<tr><td>${x.n}</td><td class="num">${x.jl}<br><b>+${pp(x.j)}</b></td><td class="num">${x.cl}<br><b>+${pp(x.c)}</b></td><td>${w}</td></tr>`;
+    return `<tr><td>${x.n}</td><td class="num">${x.jl}<br><b>+${pp(x.j.b)}</b><small>${fp(x.j.p)}</small></td><td class="num">${x.cl}<br><b>+${pp(x.c.b)}</b><small>${fp(x.c.p)}</small></td><td>${w}</td></tr>`;
   }).join("");
   $("ko").textContent = cw > jw ? `조건 ${cw} : ${jw} 판정승` : cw < jw ? `정 ${jw} : ${cw} 판정승` : "무승부";
-}
-
-function drawTug(j, c) {
-  $("tj").textContent = "당기는 힘 " + pp(j); $("tc").textContent = "당기는 힘 " + pp(c);
-  const shift = (c - j) / (c + j) * 40;
-  $("rope").dataset.shift = shift.toFixed(1);
-  $("tugnote").textContent = c > j ? `조건팀이 ${(c / j).toFixed(1)}배 세게 당기는 중` : `정팀이 ${(j / c).toFixed(1)}배 세게 당기는 중`;
+  $("mod1").textContent = `정이 야근을 버티게 해주나? 상호작용 ${fp(STAT.m1)}`;
+  $("mod3").textContent = `업무환경 × 야근 상호작용 ${fp(STAT.m3)}`;
 }
 
 /* 감별기 → 사직서 */
 const Q = [
-  {k:"rel", t:"팀 분위기는?", y:"사이 좋음", n:"사이 별로", why:"팀원끼리 사이가 별로라서"},
-  {k:"env", t:"사무실 환경은?", y:"괜찮음", n:"별로", why:"사무실 환경이 별로라서"},
-  {k:"ot", t:"야근은?", y:"한다", n:"안 한다", why:"매일 야근이라서", bad:true},
-  {k:"low", t:"월급은?", y:"하위 25%", n:"보통 이상", why:"월급이 하위 25%라서", bad:true},
+  {k:"rel", t:"팀 분위기는?", y:"괜찮음", n:"최악", why:"팀원끼리 사이가 최악이라서", nm:"동료관계"},
+  {k:"env", t:"사무실 환경은?", y:"괜찮음", n:"최악", why:"사무실 환경이 최악이라서", nm:"업무환경"},
+  {k:"ot", t:"야근은?", y:"한다", n:"안 한다", why:"매일 야근이라서", bad:true, nm:"야근"},
+  {k:"low", t:"월급은?", y:"하위 25%", n:"보통 이상", why:"월급이 하위 25%라서", bad:true, nm:"월급"},
 ];
 const ST = {rel:true, env:true, ot:false, low:false};
 function drawResign(rows) {
   $("togs").innerHTML = Q.map(q => `<div class="tog"><div class="t">${q.t}</div><div class="opts">
     <button data-k="${q.k}" data-v="1">${q.y}</button><button data-k="${q.k}" data-v="0">${q.n}</button></div></div>`).join("");
+  const sets = [["rel", "env", "ot", "low"], ["rel", "ot", "low"], ["env", "ot", "low"], ["ot", "low"], ["ot"]];
   const upd = () => {
     document.querySelectorAll(".tog button").forEach(b => b.classList.toggle("on", ST[b.dataset.k] === (b.dataset.v === "1")));
-    let keys = ["rel", "env", "ot", "low"], g = rows.filter(r => keys.every(k => F[k](r) === ST[k])), basis = "네 조건이 모두 같은";
-    if (g.length < 20) { keys = ["rel", "ot", "low"]; g = rows.filter(r => keys.every(k => F[k](r) === ST[k])); basis = "동료관계·야근·월급이 같은"; }
+    let keys, g;
+    for (keys of sets) { g = rows.filter(r => keys.every(k => F[k](r) === ST[k])); if (g.length >= 20) break; }
     const rt = rate(g);
     const rs = Q.filter(q => q.bad ? ST[q.k] : !ST[q.k]).map(q => "· " + q.why);
     $("d-reason").innerHTML = rs.length ? rs.join("<br>") : '<span style="color:#b9ad99">· 딱히 없음</span>';
     $("d-prob").textContent = pct(rt, 0);
     $("d-prob").style.color = rt >= .3 ? "#d0342c" : "var(--ink)";
-    $("d-basis").textContent = `${basis} 직원 ${g.length}명 중 ${g.filter(r => r["이직"] === 1).length}명이 실제로 퇴사`;
+    const basis = keys.length === 4 ? "네 조건이 모두 같은" : keys.map(k => Q.find(q => q.k === k).nm).join("·") + "이 같은";
+    $("d-basis").textContent = `${basis} 직원 ${g.length}명 중 ${quit(g)}명이 실제로 퇴사`;
     const s = $("seal"); s.classList.remove("show", "ok"); void s.offsetWidth;
     s.innerHTML = rt >= .3 ? "사직<br>수리" : "반려"; if (rt < .3) s.classList.add("ok"); s.classList.add("show");
   };
@@ -442,23 +545,24 @@ loadQA();
     if (!res.ok) throw new Error("HTTP " + res.status);
     const rows = Papa.parse(await res.text(), {header: true, skipEmptyLines: true, dynamicTyping: true}).data.filter(r => r["이직"] === 0 || r["이직"] === 1);
     const pay = rows.map(r => r["월급여"]).sort((a, b) => a - b);
-    LOW = pay[Math.floor(pay.length * .25)]; HIGH = pay[Math.floor(pay.length * .75)];
-    drawCorners(rows); buildRooms(rows); playRooms(false); drawPhotos(rows); drawBldg(rows); drawJudge(rows); drawResign(rows);
+    LOW = pay[Math.floor(pay.length * .25)];
+    analyze(rows);
+    drawCorners(rows); setupTug(); buildRooms(rows); playRooms(false); drawAlbum(rows); drawBldgs(rows); drawJudge(); drawResign(rows);
     const seen = new Set();
     const obs = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting || seen.has(e.target.id)) return;
       seen.add(e.target.id);
       if (e.target.id === "rooms") playRooms(true);
-      if (e.target.id === "photos") animPhotos();
-      if (e.target.id === "rope") e.target.style.transform = `translateX(${e.target.dataset.shift}%)`;
-    }), {threshold: .25});
-    obs.observe($("rooms")); obs.observe($("photos")); obs.observe($("rope"));
+      if (e.target.id === "album") animAlbum();
+    }), {threshold: .2});
+    obs.observe($("rooms")); obs.observe($("album"));
     $("replay").addEventListener("click", () => playRooms(true));
     $("gong").addEventListener("click", () => $("tug").scrollIntoView());
     $("live").className = "live ok"; $("live").textContent = `● 시트 실시간 연결 · ${rows.length.toLocaleString()}명`;
     $("ft").textContent = "마지막 로드: " + new Date().toLocaleString("ko-KR");
     $("loading").remove();
   } catch (e) {
+    console.error(e);
     $("live").className = "live err"; $("live").textContent = "시트 연결 실패";
     $("lm").textContent = "시트를 불러오지 못했습니다 (" + e.message + "). 새로고침해 주세요.";
   }
